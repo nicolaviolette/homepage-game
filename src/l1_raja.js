@@ -91,7 +91,7 @@ function palm(x, z, lean, ry) {
 [0.42, 0.55, 0.68, 0.9, 1.05, 1.3, 1.45, 1.62, 1.82, 2.05, 2.25, 2.4, 2.62].forEach((th, i) => { const ss = i % 3 === 1 ? 0.88 : 0.925, x = ISL.x + Math.cos(th) * ISL.rx * ss, z = ISL.z + Math.sin(th) * ISL.rz * ss; if (Math.abs(x - RA_JETTY.x) < 2.5 || Math.abs(x - (-10.6)) < 2.5 || Math.abs(x + 2) < 2.6 || (x > 21 && x < 31)) return; palm(x, z, 1.2 + rnd(), -Math.PI / 2 + Math.atan2(Math.cos(th), Math.sin(th)) * 0.6 + (rnd() - 0.5) * 0.6); });
 {
 // hier bleibt der Dschungel frei: Tempel, Homestay, Dorf
-const JUNGLE_FREE = [[26, -12, 9.5], [-12, -7.6, 4], [-33, -8.4, 4], [-39.5, -12, 4]];
+const JUNGLE_FREE = [[33, -20, 6], [26, -12, 9.5], [-12, -7.6, 4], [-33, -8.4, 4], [-39.5, -12, 4]];
   const N = 90, tr = new THREE.InstancedMesh(cyl(0.28, 0.4, 1, 7), M('#5a4a32'), N), cn = new THREE.InstancedMesh(sph(1, 10), new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad}), N * 3), d = new THREE.Object3D();
   let k = 0;
   for (let i = 0; i < N; i++) {
@@ -309,7 +309,7 @@ XACT.yosi = { where: 'ra', label: () => yosiHome() ? 'visit Yosi\'s homestay' : 
    SCHWIMMEN UND TAUCHEN
    ===================================================================== */
 let swimming = false, swimDepth = 0, swimIn = false, uwNow = false;
-const uwFog = new THREE.Fog(0x1e8fb0, 1.5, 34), uwBg = new THREE.Color(0x1e7fa0);
+const uwFog = new THREE.Fog(0x1e8fb0, 1.5, 34), uwBg = new THREE.Color(0x1e7fa0), UW_TINT = new THREE.Color('#5fd0e0'), UW_TINT2 = new THREE.Color('#1e4a6a');
 const gear = new THREE.Group(); ch.head.add(gear); gear.visible = false;
 { add(box(0.5, 0.2, 0.12), new THREE.MeshToonMaterial({color: '#3a8fd6', gradientMap: grad, transparent: true, opacity: 0.55}), 0, -0.01, 0.57, gear, false); add(new THREE.TorusGeometry(0.62, 0.025, 6, 30), '#2b2b30', 0, 0.02, 0, gear, false).rotation.x = Math.PI / 2 - 0.05;
   link([0.42, -0.25, 0.3], [0.48, 0.5, 0.2], 0.03, '#ffd43b', gear); add(sph(0.04, 6), '#ffd43b', 0.48, 0.52, 0.2, gear, false); }
@@ -388,7 +388,9 @@ function updateRaja(dt) {
 function raUnderwater() {
   const uw = place === 'ra' && camera.position.y < 0;
   if (uw !== uwNow) { uwNow = uw; skyG.visible = !uw; scene.fog = uw ? uwFog : fog; scene.background = uw ? uwBg : null; }
-  if (uw) { const d = Math.min(1, -camera.position.y / 14); uwFog.color.setRGB(0.12 - d * 0.06, 0.56 - d * 0.22, 0.69 - d * 0.2); uwBg.copy(uwFog.color); uwFog.far = 34 - d * 10; }
+  if (uw) { const d = Math.min(1, (-camera.position.y + 1.5) / 12); uwFog.color.setRGB(0.07 - d * 0.04, 0.46 - d * 0.2, 0.62 - d * 0.18); uwBg.copy(uwFog.color); uwFog.near = 0.5; uwFog.far = 26 - d * 9;
+    // Licht unter Wasser: gedämpft und blaugrün, damit die bunten Korallen leuchten
+    sun.intensity *= 0.55; hemi.intensity *= 0.75; hemi.color.lerp(UW_TINT, 0.55); hemi.groundColor.lerp(UW_TINT2, 0.5); }
 }
 const RA_DESTS = [['Jetty', 'the seaplane', RA_PARK.ex, RA_PARK.ez - 1.5], ['Homestay', 'Yosi\'s food and dive log', YOSI.x, YOSI.z + 1.6], ['Hammock', 'palm beach', -24, -5.6], ['Bird of paradise', 'jungle edge', BOP.x, BOP.z + 3.2], ['Reef', 'swim out and dive', -6, 6], ['Manta point', 'cleaning station', MANTA_ST.x, MANTA_ST.z]];
 

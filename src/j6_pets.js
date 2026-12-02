@@ -1,9 +1,9 @@
 
 /* =====================================================================
-   HAUSTIERE: Milas Katze Mochi, Jonas' Hund Biscuit, der Knochen
+   HAUSTIERE: Sarahs Katze Mochi, Jonas' Hund Biscuit, der Knochen
    AQUARIUM in meiner Hütte
    ===================================================================== */
-const MILA = NPCS.find(n => n.name === 'Mila'), JONAS = NPCS.find(n => n.name === 'Jonas');
+const MILA = NPCS.find(n => n.name === 'Sarah'), JONAS = NPCS.find(n => n.name === 'Jonas');
 function legSet(g, pts, col, len, r) { return pts.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, len, z); g.add(p); add(cyl(r, r * 0.9, len, 8), col, 0, -len / 2, 0, p); add(sph(r * 1.1, 8), col, 0, -len, 0.01, p, false); return p; }); }
 /* ---------- Katze ---------- */
 function makeCat() {
@@ -247,8 +247,9 @@ function updateWorld(dt) {
   updateFx(dt);
   if (place === 'out') { updatePond(dt); updateAnimals(dt); updatePets(dt); updateBar(dt); updateAir(dt); updateMuseumOutside(dt); updateFarm(dt); }
   else if (place === 'hh') updateHamburg(dt);
-  else if (place === 'ra') updateRaja(dt);
+  else if (place === 'ra') { updateRaja(dt); updateRaja3(dt); updateReef(dt); }
   else if (place === 'apt') updateApt(dt);
+  else if (place === 'home') updateHome(dt);
   else if (place === 'museum') updateMuseum(dt);
   else if (level === 0) updateAquarium(dt);
 }

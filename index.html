@@ -960,6 +960,8 @@ function buildChar(L) {
     add(new THREE.SphereGeometry(0.64, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), L.hair, 0, 0, 0, head).rotation.x = -0.5;
     const fringe = add(sph(1, 20), L.hair, 0, 0.36, 0.44, head); fringe.scale.set(0.46, 0.14, 0.22); fringe.rotation.x = -0.6;
     if (L.bun) { add(sph(0.24, 16), L.hair, 0, 0.62, -0.26, head); add(new THREE.TorusGeometry(0.13, 0.035, 6, 16), '#3f8f6a', 0, 0.5, -0.2, head).rotation.x = Math.PI / 2 - 0.6; }
+    if (L.headband) add(new THREE.TorusGeometry(0.6, 0.045, 8, 28), L.headband, 0, 0.3, 0, head, false).rotation.x = Math.PI / 2 - 0.15;
+    if (L.pony) { const pt = new THREE.Group(); pt.position.set(0, 0.45, -0.5); pt.rotation.x = 0.5; head.add(pt); add(sph(1, 12), L.hair, 0, -0.25, -0.08, pt).scale.set(0.15, 0.36, 0.15); add(new THREE.TorusGeometry(0.08, 0.03, 6, 12), L.headband || '#e2453a', 0, 0.02, 0, pt, false).rotation.x = Math.PI / 2; }
     if (L.straw) {
       const sh = new THREE.Group(); sh.position.y = 0.02; sh.rotation.x = -0.14; head.add(sh);
       add(cyl(0.5, 0.56, 0.34, 28), '#e8c870', 0, 0.62, 0, sh); add(cyl(0.5, 0.5, 0.02, 28), '#dcb85e', 0, 0.8, 0, sh, false);
@@ -1171,7 +1173,7 @@ function chalet(o) {
 }
 const myHut = chalet({x: 0, z: -4.2, w: 9, d: 7, shutter: '#3f8f5a', name: 'My Hut', chimney: -3});
 const toniHut = chalet({x: 24, z: -3.6, w: 7, d: 6, shutter: '#2f5f9a', name: 'Toni', chimney: 2});
-const milaHut = chalet({x: 37, z: -3.6, w: 7, d: 6, shutter: '#8a63c9', name: 'Mila', chimney: -2});
+const milaHut = chalet({x: 37, z: -3.6, w: 7, d: 6, shutter: '#8a63c9', name: 'Sarah', chimney: -2});
 const jonasHut = chalet({x: 50, z: -3.6, w: 7, d: 6, shutter: '#d9a52f', name: 'Jonas', chimney: 2});
 // Bank vor meiner Hütte
 function bench(x, z, ry = 0) {
@@ -1364,10 +1366,10 @@ makeNpc({
     mail: ['A letter from my grandma!', 'Just adverts again …'],
     view: ['You can see all the way down the valley.', 'Gorgeous up here, isn\'t it?']
   },
-  general: () => genLines().concat(['Hanno up the slope has the happiest pigs in the Alps.', 'The cows are called Berta, Lotte and Resi.', 'There is always such cosy music at your place.', 'Is Mila painting the mountains again?', 'Rosa\'s Kaiserschmarrn is the best in the valley.', 'The chickens lay the best eggs when you feed them.'])
+  general: () => genLines().concat(['Hanno up the slope has the happiest pigs in the Alps.', 'The cows are called Berta, Lotte and Resi.', 'There is always such cosy music at your place.', 'Is Sarah painting the mountains again?', 'Rosa\'s Kaiserschmarrn is the best in the valley.', 'The chickens lay the best eggs when you feed them.'])
 });
 
-// Mila: Staffelei, Yoga, Hängematte
+// Sarah: Hühner, Staffelei, Yoga, Hängematte
 const paintCanvas = canvasOnly(128, 96, (g, w, h) => {
   g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h);
   const gr = g.createLinearGradient(0, 0, 0, 60); gr.addColorStop(0, '#9fc8ef'); gr.addColorStop(1, '#f6d6c6'); g.fillStyle = gr; g.fillRect(6, 6, w - 12, 60);
@@ -1388,9 +1390,12 @@ add(sph(1, 20), texMat(texFrom(hamCanvas, 1, 1)), 43.5, 0.82, -2.6, outG).scale.
 link([41.6, 1.3, -2.6], [42.2, 0.9, -2.6], 0.012, '#e8d8b0', outG); link([45.4, 1.3, -2.6], [44.8, 0.9, -2.6], 0.012, '#e8d8b0', outG);
 colsOut.push({x0: 42, x1: 45, z0: -3.0, z1: -2.2});
 makeNpc({
-  name: 'Mila', look: LOOK_MILA, hut: milaHut, yard: {x: 37, z: 1.7}, voice: [620, 320],
-  props: [['brush', mkBrush, [0, -0.28, 0.06]]],
+  name: 'Sarah', look: LOOK_MILA, hut: milaHut, yard: {x: 37, z: 1.7}, voice: [620, 320],
+  props: [['brush', mkBrush, [0, -0.28, 0.06]], ['bowl', g => { add(cyl(0.15, 0.09, 0.09, 12), '#d9a52f', 0, 0, 0.12, g); add(cyl(0.13, 0.13, 0.02, 12), '#e8c35a', 0, 0.04, 0.12, g, false); }, [0, -0.3, 0.06]]],
   acts: [
+    {id: 'hens', x: -9.4, z: -0.95, yaw: Math.PI, dur: [10, 14], prop: 'bowl', anim: 'feed', via: [[20, 4.6], [5, 4.2], [-6, 0.6]]},
+    {id: 'eggs', x: -5.85, z: -4.05, yaw: -Math.PI / 2, dur: [7, 10], anim: 'wipe', via: [[20, 4.6], [5, 4.2], [-5.4, 0.2], [-5.6, -2.6]]},
+    {id: 'hens2', x: -11.0, z: -0.95, yaw: Math.PI, dur: [9, 12], prop: 'bowl', anim: 'feed', via: [[20, 4.6], [5, 4.2], [-8, 0.6]]},
     {id: 'paint', x: 33.6, z: 1.8, yaw: Math.PI, dur: [10, 15], prop: 'brush', anim: 'paint'},
     {id: 'yoga', x: 40.3, z: 1.9, yaw: 0, dur: [10, 14], anim: 'yoga'},
     {id: 'hammock', x: 44.4, z: -2.6, yaw: Math.PI / 2, dur: [12, 18], anim: 'hammock', via: [[41.5, 0.8]]},
@@ -1398,14 +1403,17 @@ makeNpc({
     {id: 'inside', x: 37, z: 0.05, yaw: Math.PI, dur: [10, 16], inside: true}
   ],
   greet: h => h < 11 ? 'Good morning, sunshine!' : h < 18 ? 'Hi there!' : 'Lovely evening, isn\'t it?',
-  intro: 'I am Mila, I live next to Toni.',
+  intro: 'I am Sarah, I live next to Toni. And I look after the chickens!',
   lines: {
+    hens: ['Tock tock tock! Breakfast, ladies!', 'Gisela, leave some for the others!', 'Happy chickens lay the best eggs.'],
+    hens2: ['Trudi always comes last. She is a thinker.', 'Gustav, you are a rooster, not a bodyguard!'],
+    eggs: ['Four eggs today! Rosa will bake a cake.', 'Still warm! Want one?', 'Shhh, Elsa is still sitting on hers.'],
     paint: ['I am painting the mountains. Not easy, they are so big!', 'Blue or purple for the sky? I will take both.'],
     yoga: ['Don\'t forget to breathe …', 'Tree pose is my favourite.'],
     hammock: ['Shhh … I am chilling.', 'Just five more minutes …'],
     view: ['The light is perfect for painting right now.', 'I could look at the mountains forever.']
   },
-  general: () => genLines().concat(['Have you seen the bees on the cow meadow?', 'I bet Jonas is about to grill again.', 'Come along to yoga some time!', 'Mochi is shy at first, but she loves cuddles.', 'Have you tried sliding on the frozen pond in winter?'])
+  general: () => genLines().concat(['My chickens are Gisela, Hilde, Trudi, Elsa, Paula and Gustav the rooster.', 'I check on the chickens every few hours. They are like family.', 'If you find eggs in the nest box, take them! Rosa buys them for her strudel.', 'I bet Jonas is about to grill again.', 'Come along to yoga some time!', 'Mochi is shy at first, but she loves cuddles.', 'Have you tried sliding on the frozen pond in winter?'])
 });
 
 // Jonas: Grill, Gitarre, Joggen
@@ -2534,10 +2542,10 @@ function updateAir(dt) {
 }
 
 /* =====================================================================
-   HAUSTIERE: Milas Katze Mochi, Jonas' Hund Biscuit, der Knochen
+   HAUSTIERE: Sarahs Katze Mochi, Jonas' Hund Biscuit, der Knochen
    AQUARIUM in meiner Hütte
    ===================================================================== */
-const MILA = NPCS.find(n => n.name === 'Mila'), JONAS = NPCS.find(n => n.name === 'Jonas');
+const MILA = NPCS.find(n => n.name === 'Sarah'), JONAS = NPCS.find(n => n.name === 'Jonas');
 function legSet(g, pts, col, len, r) { return pts.map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, len, z); g.add(p); add(cyl(r, r * 0.9, len, 8), col, 0, -len / 2, 0, p); add(sph(r * 1.1, 8), col, 0, -len, 0.01, p, false); return p; }); }
 /* ---------- Katze ---------- */
 function makeCat() {
@@ -2781,8 +2789,9 @@ function updateWorld(dt) {
   updateFx(dt);
   if (place === 'out') { updatePond(dt); updateAnimals(dt); updatePets(dt); updateBar(dt); updateAir(dt); updateMuseumOutside(dt); updateFarm(dt); }
   else if (place === 'hh') updateHamburg(dt);
-  else if (place === 'ra') updateRaja(dt);
+  else if (place === 'ra') { updateRaja(dt); updateRaja3(dt); updateReef(dt); }
   else if (place === 'apt') updateApt(dt);
+  else if (place === 'home') updateHome(dt);
   else if (place === 'museum') updateMuseum(dt);
   else if (level === 0) updateAquarium(dt);
 }
@@ -3096,7 +3105,16 @@ XACT.petpig = { where: 'out', label: () => { const p = nearPig(); return p ? `sc
     if (A.t > 1.6) { action = null; toast(p.piglet ? `${p.name} squeaks happily and wiggles its curly tail.` : `${p.name} grunts with pleasure and leans against the fence.`); }
   }}; } };
 
-function updateFarm(dt) { updatePigs(dt); updateMudDrops(dt); }
+// Sarah kümmert sich um die Hühner: beim Füttern fliegt Körnerfutter ins Gehege, beim Nest sammelt sie die Eier ein
+function updateSarah() {
+  const sa = NPCS.find(n => n.name === 'Sarah'); if (!sa) return;
+  const id = sa.state === 'do' && sa.act ? sa.act.id : '';
+  if (id !== sa.lastChick) { sa.lastChick = id; sa.chickDone = false; }
+  if (sa.chickDone) return;
+  if (id === 'hens' || id === 'hens2') { sa.chickDone = true; grains.forEach(g => { g.on = true; g.x = Math.max(RUN.x0 + 0.3, Math.min(RUN.x1 - 0.3, sa.x + (Math.random() - 0.5) * 2.4)); g.z = RUN.z1 - 0.4 - Math.random() * 1.6; g.m.position.set(g.x, hAt(g.x, g.z) + 0.02, g.z); }); if (place === 'out' && Math.hypot(P.x - sa.x, P.z - sa.z) < 14) SFX.cluck(vol(sa.x, sa.z, 14, 0.08)); }
+  if (id === 'eggs' && sa.t < 4) { sa.chickDone = true; if (eggN > 0) { eggN = 0; if (Math.hypot(P.x - sa.x, P.z - sa.z) < 6) say('Sarah', 'Fresh eggs for the basket!', sa.voice); } }
+}
+function updateFarm(dt) { updatePigs(dt); updateMudDrops(dt); updateSarah(); }
 
 /* =====================================================================
    MUSEUM hinter dem Gipfel: außen und innen
@@ -3865,7 +3883,7 @@ const HH_DESTS = [['Hein\'s houseboat', 'by the landing stages', BOAT_X, -1.4], 
    ===================================================================== */
 function setPlace(to) {
   place = to;
-  interior.visible = to === 'in'; outG.visible = to === 'out'; musG.visible = to === 'museum'; hhG.visible = to === 'hh'; raG.visible = to === 'ra'; aptG.visible = to === 'apt';
+  interior.visible = to === 'in'; outG.visible = to === 'out'; musG.visible = to === 'museum'; hhG.visible = to === 'hh'; raG.visible = to === 'ra'; aptG.visible = to === 'apt'; homeG.visible = to === 'home'; if (to !== 'home') homeRoomsOff();
   if (to === 'apt') drawHarbourView(); // Elbblick sofort da, nicht erst nach dem nächsten Himmels-Update
   skyG.visible = to === 'out' || to === 'hh' || to === 'ra';
   scene.fog = skyG.visible ? fog : null; scene.background = null; uwNow = false;
@@ -4418,7 +4436,7 @@ function palm(x, z, lean, ry) {
 [0.42, 0.55, 0.68, 0.9, 1.05, 1.3, 1.45, 1.62, 1.82, 2.05, 2.25, 2.4, 2.62].forEach((th, i) => { const ss = i % 3 === 1 ? 0.88 : 0.925, x = ISL.x + Math.cos(th) * ISL.rx * ss, z = ISL.z + Math.sin(th) * ISL.rz * ss; if (Math.abs(x - RA_JETTY.x) < 2.5 || Math.abs(x - (-10.6)) < 2.5 || Math.abs(x + 2) < 2.6 || (x > 21 && x < 31)) return; palm(x, z, 1.2 + rnd(), -Math.PI / 2 + Math.atan2(Math.cos(th), Math.sin(th)) * 0.6 + (rnd() - 0.5) * 0.6); });
 {
 // hier bleibt der Dschungel frei: Tempel, Homestay, Dorf
-const JUNGLE_FREE = [[26, -12, 9.5], [-12, -7.6, 4], [-33, -8.4, 4], [-39.5, -12, 4]];
+const JUNGLE_FREE = [[33, -20, 6], [26, -12, 9.5], [-12, -7.6, 4], [-33, -8.4, 4], [-39.5, -12, 4]];
   const N = 90, tr = new THREE.InstancedMesh(cyl(0.28, 0.4, 1, 7), M('#5a4a32'), N), cn = new THREE.InstancedMesh(sph(1, 10), new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad}), N * 3), d = new THREE.Object3D();
   let k = 0;
   for (let i = 0; i < N; i++) {
@@ -4636,7 +4654,7 @@ XACT.yosi = { where: 'ra', label: () => yosiHome() ? 'visit Yosi\'s homestay' : 
    SCHWIMMEN UND TAUCHEN
    ===================================================================== */
 let swimming = false, swimDepth = 0, swimIn = false, uwNow = false;
-const uwFog = new THREE.Fog(0x1e8fb0, 1.5, 34), uwBg = new THREE.Color(0x1e7fa0);
+const uwFog = new THREE.Fog(0x1e8fb0, 1.5, 34), uwBg = new THREE.Color(0x1e7fa0), UW_TINT = new THREE.Color('#5fd0e0'), UW_TINT2 = new THREE.Color('#1e4a6a');
 const gear = new THREE.Group(); ch.head.add(gear); gear.visible = false;
 { add(box(0.5, 0.2, 0.12), new THREE.MeshToonMaterial({color: '#3a8fd6', gradientMap: grad, transparent: true, opacity: 0.55}), 0, -0.01, 0.57, gear, false); add(new THREE.TorusGeometry(0.62, 0.025, 6, 30), '#2b2b30', 0, 0.02, 0, gear, false).rotation.x = Math.PI / 2 - 0.05;
   link([0.42, -0.25, 0.3], [0.48, 0.5, 0.2], 0.03, '#ffd43b', gear); add(sph(0.04, 6), '#ffd43b', 0.48, 0.52, 0.2, gear, false); }
@@ -4715,7 +4733,9 @@ function updateRaja(dt) {
 function raUnderwater() {
   const uw = place === 'ra' && camera.position.y < 0;
   if (uw !== uwNow) { uwNow = uw; skyG.visible = !uw; scene.fog = uw ? uwFog : fog; scene.background = uw ? uwBg : null; }
-  if (uw) { const d = Math.min(1, -camera.position.y / 14); uwFog.color.setRGB(0.12 - d * 0.06, 0.56 - d * 0.22, 0.69 - d * 0.2); uwBg.copy(uwFog.color); uwFog.far = 34 - d * 10; }
+  if (uw) { const d = Math.min(1, (-camera.position.y + 1.5) / 12); uwFog.color.setRGB(0.07 - d * 0.04, 0.46 - d * 0.2, 0.62 - d * 0.18); uwBg.copy(uwFog.color); uwFog.near = 0.5; uwFog.far = 26 - d * 9;
+    // Licht unter Wasser: gedämpft und blaugrün, damit die bunten Korallen leuchten
+    sun.intensity *= 0.55; hemi.intensity *= 0.75; hemi.color.lerp(UW_TINT, 0.55); hemi.groundColor.lerp(UW_TINT2, 0.5); }
 }
 const RA_DESTS = [['Jetty', 'the seaplane', RA_PARK.ex, RA_PARK.ez - 1.5], ['Homestay', 'Yosi\'s food and dive log', YOSI.x, YOSI.z + 1.6], ['Hammock', 'palm beach', -24, -5.6], ['Bird of paradise', 'jungle edge', BOP.x, BOP.z + 3.2], ['Reef', 'swim out and dive', -6, 6], ['Manta point', 'cleaning station', MANTA_ST.x, MANTA_ST.z]];
 
@@ -4992,6 +5012,870 @@ function updateRaExtras(dt) {
   const maya = RA_NPCS[2]; if (maya && maya.act && maya.act.anim === 'swing' && maya.state === 'do') { maya.z = SWING.z + (maya.swingK || 0) * 0.5; }
 }
 RA_DESTS.push(['My stilt house', 'in the lagoon', -2, -2.4], ['Temple', 'of the Island Goddess', TMP.x, TMP.z + 8.2], ['Village', 'Pak Daniel and Maya', -30, -4.2]);
+
+/* =====================================================================
+   RAJA AMPAT TEIL 3: einmal rund um die Insel, die Kamera dreht mit.
+   Hannahs Strandhaus an der Ostseite mit Outdoor-Gym (innen: Home-Gym,
+   siehe m1_homes.js). Rückseite: Vulkanblick, Schildkrötenbabys,
+   Gezeitentümpel mit Krabben, Flaschenpost.
+   ===================================================================== */
+Object.assign(RAB, {x0: -62, x1: 62, z0: -52});
+// Kamerawinkel: vorne wie gehabt, an den Seiten und hinten schaut die Kamera von außen auf die Insel
+function raCamYaw() {
+  if (place !== 'ra') return 0;
+  const a = Math.atan2((P.x - ISL.x) / ISL.rx, (P.z - ISL.z) / ISL.rz);
+  return a * smooth(-6, -15, P.z);
+}
+const elP = (th, s) => ({x: ISL.x + Math.sin(th) * ISL.rx * s, z: ISL.z + Math.cos(th) * ISL.rz * s});
+
+/* ---------- Hannahs Strandhaus (Ostseite, Front zum Meer nach +x) ---------- */
+const HAN = {x: 34.6, z: -20.0}, HAN_Y = 1.0;
+const HAN_DOOR = {x: HAN.x + 3.2, z: HAN.z};
+{
+  const g = new THREE.Group(); g.position.set(HAN.x, 0, HAN.z); g.rotation.y = Math.PI / 2; raG.add(g);
+  const W = 6.2, D = 5.0;
+  // Pfähle und Deck
+  [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1]].forEach(([sx, sz]) => add(cyl(0.12, 0.12, 2.2, 8), '#8a6a48', sx * (W / 2 - 0.2), HAN_Y - 1.1, sz * (D / 2 - 0.2), g));
+  add(box(W + 0.4, 0.16, D + 1.6), '#b5844a', 0, HAN_Y - 0.08, 0.7, g);
+  for (let i = 0; i < 4; i++) add(box(1.6, 0.1, 0.32), '#b5844a', 0, HAN_Y - 0.25 - i * 0.24, D / 2 + 1.7 + i * 0.32, g);
+  // Wände weiß, große Glasfront mit Tür
+  add(box(W, 2.6, 0.16), '#f6f4ee', 0, HAN_Y + 1.3, -D / 2, g);
+  [-1, 1].forEach(sx => add(box(0.16, 2.6, D), '#f6f4ee', sx * W / 2, HAN_Y + 1.3, 0, g));
+  const glass = new THREE.MeshToonMaterial({color: '#bfe8f4', gradientMap: grad, transparent: true, opacity: 0.45});
+  [-1, 1].forEach(sx => add(box(W / 2 - 0.6, 2.4, 0.06), glass, sx * (W / 4 + 0.3), HAN_Y + 1.2, D / 2, g, false));
+  add(box(W, 0.2, 0.2), '#2a2e33', 0, HAN_Y + 2.5, D / 2, g); [-0.62, 0.62].forEach(x => add(box(0.1, 2.4, 0.12), '#2a2e33', x, HAN_Y + 1.2, D / 2, g));
+  add(box(1.1, 2.2, 0.05), new THREE.MeshToonMaterial({color: '#ff6a4a', gradientMap: grad}), 0, HAN_Y + 1.1, D / 2 + 0.01, g);
+  // durch das Glas sieht man Hanteln und eine Kraftstation
+  add(box(1.4, 2.0, 0.6), '#2a2e33', -1.6, HAN_Y + 1.0, 0.6, g); add(cyl(0.025, 0.025, 1.8, 6), '#c9d2da', -1.6, HAN_Y + 1.5, 0.9, g).rotation.z = Math.PI / 2;
+  [-0.85, -2.35].forEach(x => add(cyl(0.22, 0.22, 0.06, 16), '#1e1e22', x, HAN_Y + 1.5, 0.9, g).rotation.z = Math.PI / 2);
+  add(cyl(0.22, 0.22, 0.9, 12), '#e2453a', 1.8, HAN_Y + 1.2, 0.6, g);
+  // Flachdach mit Überstand und Solarpaneel
+  add(box(W + 1.0, 0.18, D + 1.4), '#f6f4ee', 0, HAN_Y + 2.7, 0.3, g);
+  const sol = add(box(2.4, 0.06, 1.4), '#1e2a4a', -1.2, HAN_Y + 2.9, -0.6, g, false); sol.rotation.x = -0.25;
+  add(new THREE.PlaneGeometry(2.2, 0.5), sign('Hannah\'s Beach House', 400, 90, '#2fb6c9', '#ffffff', 34), 0, HAN_Y + 2.95, D / 2 + 0.96, g, false);
+  // Surfbrett an der Seitenwand
+  const sb = add(sph(1, 16), '#ffd43b', W / 2 + 0.25, HAN_Y + 1.1, 1.0, g); sb.scale.set(0.08, 1.05, 0.28); sb.rotation.x = 0.15;
+  raCols.push({x0: HAN.x - D / 2 - 0.15, x1: HAN.x + D / 2 + 0.1, z0: HAN.z - W / 2 - 0.15, z1: HAN.z + W / 2 + 0.15});
+}
+// Deck und Treppe sind begehbar: Bodenhöhe auf Raja Ampat um Hannahs Veranda erweitern
+const _raGroundBase = raGround;
+raGround = function (x, z, y) {
+  const b = _raGroundBase(x, z, y), dz = Math.abs(z - HAN.z), fx = x - HAN.x;
+  if (fx > 2.4 && fx < 4.0 && dz < 3.3) return Math.max(b, HAN_Y);
+  if (fx >= 4.0 && fx < 5.5 && dz < 0.85) return Math.max(b, HAN_Y - (fx - 4.0) / 1.5 * (HAN_Y - hRA(HAN.x + 5.5, z)));
+  return b;
+};
+// Outdoor-Gym am Strand: Klimmzugstange, Reifen, Kettlebells, Boxsack, Yogamatte
+const PULLBAR = {x: HAN.x + 5.8, z: HAN.z - 4.8}, BAGP = {x: HAN.x + 5.4, z: HAN.z + 5.0};
+{
+  const y = hRA(PULLBAR.x, PULLBAR.z);
+  [-0.65, 0.65].forEach(d => { add(cyl(0.06, 0.07, 2.7, 8), '#2a2e33', PULLBAR.x, y + 1.35, PULLBAR.z + d, raG); raCols.push({x: PULLBAR.x, z: PULLBAR.z + d, r: 0.12}); });
+  const bar = add(cyl(0.03, 0.03, 1.4, 8), '#c9d2da', PULLBAR.x, y + 2.62, PULLBAR.z, raG); bar.rotation.x = Math.PI / 2;
+  const ty = hRA(HAN.x + 5.6, HAN.z + 3.4), tire = add(new THREE.TorusGeometry(0.5, 0.2, 10, 20), '#2a2a2e', HAN.x + 5.6, ty + 0.2, HAN.z + 3.4, raG); tire.rotation.x = Math.PI / 2; raCols.push({x: HAN.x + 5.6, z: HAN.z + 3.4, r: 0.7});
+  [0, 1, 2].forEach(i => { const kx = HAN.x + 4.2 + i * 0.4, kz = HAN.z + 4.2, ky = hRA(kx, kz); add(sph(0.16, 12), ['#e2453a', '#2fb6c9', '#ffd43b'][i], kx, ky + 0.16, kz, raG); add(new THREE.TorusGeometry(0.1, 0.03, 6, 12), '#2a2a2e', kx, ky + 0.36, kz, raG, false); });
+  const by = hRA(BAGP.x, BAGP.z);
+  link([BAGP.x - 0.6, by, BAGP.z], [BAGP.x - 0.6, by + 2.6, BAGP.z], 0.06, '#2a2e33', raG); link([BAGP.x - 0.6, by + 2.6, BAGP.z], [BAGP.x, by + 2.6, BAGP.z], 0.05, '#2a2e33', raG);
+  const bag = new THREE.Group(); bag.position.set(BAGP.x, by + 2.6, BAGP.z); raG.add(bag); link([0, 0, 0], [0, -0.5, 0], 0.015, '#888', bag); add(cyl(0.22, 0.22, 1.0, 14), '#e2453a', 0, -1.0, 0, bag); add(cyl(0.225, 0.225, 0.08, 14), '#1e1e22', 0, -0.55, 0, bag, false);
+  raCols.push({x: BAGP.x, z: BAGP.z, r: 0.3}, {x: BAGP.x - 0.6, z: BAGP.z, r: 0.1});
+  var HAN_BAG = bag;
+  const my = hRA(HAN.x + 5.8, HAN.z + 2.0); add(box(0.7, 0.02, 1.8), '#3f8f6a', HAN.x + 5.8, my + 0.02, HAN.z + 2.0, raG, false).rotation.y = 0;
+}
+XACT.raPullup = { where: 'ra', label: 'do some pull-ups', test: () => !swimming && !held && dist2(P.x, P.z, PULLBAR.x, PULLBAR.z) < 0.9, run() { workout('pullup', PULLBAR.x, PULLBAR.z, Math.PI / 2, 'Five clean pull-ups on the beach!'); } };
+XACT.raBag = { where: 'ra', label: 'punch the boxing bag', test: () => !swimming && !held && dist2(P.x, P.z, BAGP.x - 0.2, BAGP.z) < 1.3, run() { workout('punch', P.x, P.z, Math.atan2(BAGP.x - P.x, BAGP.z - P.z), 'Jab, jab, cross! The bag swings.', () => { HAN_BAG.userData.v = 1.2; }); } };
+// Workouts für dich: draußen und in Hannahs Home-Gym
+function workout(kind, x, z, faceYaw, msg, onHit) {
+  vel.x = vel.z = 0; P.x = x; P.z = z; yaw = faceYaw;
+  action = {type: 'custom', t: 0, custom(dt, A) {
+    const T = A.t, k = (Math.sin(T * 4.2 - Math.PI / 2) + 1) / 2;
+    ch.rig.position.set(0, 0, 0); ch.rig.rotation.set(0, 0, 0);
+    if (kind === 'pullup') { ch.armL.rotation.set(-3.05 + k * 0.5, 0, 0.3); ch.armR.rotation.set(-3.05 + k * 0.5, 0, -0.3); ch.legL.rotation.x = ch.legR.rotation.x = -0.5; ch.rig.position.y = 0.25 + k * 0.42; }
+    else if (kind === 'squat') { ch.legL.rotation.x = ch.legR.rotation.x = -k * 1.3; ch.rig.position.y = -k * 0.3; ch.rig.rotation.x = k * 0.4; ch.armL.rotation.set(-2.7, 0, 0.6); ch.armR.rotation.set(-2.7, 0, -0.6); }
+    else if (kind === 'curl') { ch.armL.rotation.set(-0.2 - k * 2.2, 0, 0.15); ch.armR.rotation.set(-0.2 - (1 - k) * 2.2, 0, -0.15); }
+    else if (kind === 'row') { ch.legL.rotation.x = ch.legR.rotation.x = -1.45 + k * 0.9; ch.rig.position.y = -0.32; ch.rig.rotation.x = 0.4 - k * 0.7; ch.armL.rotation.set(-1.5 + k * 0.6, 0, 0.2); ch.armR.rotation.set(-1.5 + k * 0.6, 0, -0.2); }
+    else if (kind === 'punch') { const a = Math.sin(T * 8.4) > 0; ch.armL.rotation.set(a ? -1.6 : -0.9, 0, 0.3); ch.armR.rotation.set(a ? -0.9 : -1.6, 0, -0.3); ch.rig.rotation.y = a ? 0.2 : -0.2; if (onHit && Math.floor(T * 2.7) !== A.hit) { A.hit = Math.floor(T * 2.7); onHit(); } }
+    else if (kind === 'jump') { ch.rig.position.y = Math.abs(Math.sin(T * 6)) * 0.35; ch.armL.rotation.set(0, 0, 0.3 + k * 2.6); ch.armR.rotation.set(0, 0, -0.3 - k * 2.6); }
+    if (T > 3.3) {
+      action = null; ch.rig.position.set(0, 0, 0); ch.rig.rotation.set(0, 0, 0); ch.legL.rotation.x = ch.legR.rotation.x = 0;
+      workoutN++; heartsAt(P.x, py + 2.1, P.z, 1); toast(msg + `  💪 Workouts today: ${workoutN}`);
+      const hn = RA_NPCS.find(n => n.name === 'Hannah');
+      const cheer = ['Nice form!', 'Yes! One more set!', 'You are a natural!', 'Core tight, breathe out!', 'That is how we do it!'][workoutN % 5];
+      if (place === 'home' && curHome === 'hannah' && hn && hn.inside) say('Hannah', cheer, hn.voice); else if (hn && !hn.inside && place === 'ra' && Math.hypot(hn.x - P.x, hn.z - P.z) < 10) say('Hannah', cheer, hn.voice);
+    }
+  }};
+}
+let workoutN = 0;
+
+/* ---------- Hannah ---------- */
+const LOOK_HANNAH = {skin: '#e9b892', hair: '#7a4a28', brow: '#4a2a16', pants: '#1e2a4a', top: M('#ff6a4a'), pony: true, headband: '#2fb6c9'};
+// Laufrunde um die ganze Insel, mit Abstand zu Häusern und Tempel
+const RA_OBST = () => [[VILLAGE[0].x, VILLAGE[0].z, 4.5], [VILLAGE[1].x, VILLAGE[1].z, 4.5], [HOME_RA.x, HOME_RA.z, 5], [HAN.x, HAN.z, 4.4], [26, -12, 6.6], [BOP.x, BOP.z, 2]];
+const ISL_LOOP = [];
+for (let i = 0; i < 32; i++) {
+  const th = i / 32 * Math.PI * 2;
+  for (const s of [0.935, 0.9, 0.97, 1.0, 0.87, 1.03]) { const p = elP(th, s); if (RA_OBST().every(([x, z, r]) => Math.hypot(p.x - x, p.z - z) > r)) { ISL_LOOP.push([p.x, p.z]); break; } }
+}
+makeNpc({
+  name: 'Hannah', look: LOOK_HANNAH, group: raG, list: RA_NPCS, groundFn: raN, hut: {door: HAN_DOOR}, yard: {x: HAN.x + 4.2, z: HAN.z + 1.2}, voice: [640, 320],
+  acts: [
+    {id: 'run', x: ISL_LOOP[8][0], z: ISL_LOOP[8][1], yaw: 0, dur: [55, 75], anim: 'jog', jog: ISL_LOOP.slice(8).concat(ISL_LOOP.slice(0, 8)).reverse()},
+    {id: 'pullups', x: PULLBAR.x, z: PULLBAR.z, yaw: Math.PI / 2, dur: [9, 12], anim: 'pullup'},
+    {id: 'pushups', x: HAN.x + 5.8, z: HAN.z + 1.6, yaw: Math.PI / 2, dur: [8, 11], anim: 'pushup'},
+    {id: 'squats', x: HAN.x + 6.4, z: HAN.z - 2.4, yaw: Math.PI / 2, dur: [8, 11], anim: 'squat'},
+    {id: 'stretch', x: HAN.x + 5.8, z: HAN.z + 2.3, yaw: Math.PI / 2, dur: [10, 14], anim: 'yoga'},
+    {id: 'inside', x: HAN_DOOR.x, z: HAN_DOOR.z, yaw: -Math.PI / 2, dur: [14, 20], inside: true}
+  ],
+  greet: h => h < 7 ? 'Morning! Already did my first lap.' : h < 12 ? 'Hey! Perfect time for a workout!' : h < 18 ? 'Hi! Want to train with me?' : 'Evening! Recovery time … or one more set?',
+  intro: 'I am Hannah! I live in the beach house on the east side. Home gym inside, ocean gym outside.',
+  lines: {
+    run: ['One lap around the island is about two kilometres. I do five.', 'Run with me! Just follow the beach.', 'Hi! … can\'t talk … running!'],
+    pullups: ['Twelve … thirteen … fourteen!', 'Pull-ups with an ocean view. Best gym in the world.'],
+    pushups: ['Drop and give me ten! Just kidding. Unless …?', 'Push-ups in the sand are extra hard. Good!'],
+    squats: ['Leg day, every day.', 'Deep squats, happy knees.'],
+    stretch: ['Stretching is the secret. Nobody believes me.', 'Breathe in … and out … like the waves.']
+  },
+  general: () => ['My home gym has everything: rack, rower, dumbbells and a punching bag.', 'You can use the pull-up bar on the beach any time!', 'The turtles on the back beach hatch at night. I always slow down there.', 'Smoothie tip: mango, banana, a bit of coconut water. Thank me later.', 'Yosi says I run faster than his boat.', 'Want to know a secret? The view from the volcano side is the best.']
+});
+
+/* ---------- Palmen an den Seiten und hinten ---------- */
+for (let i = 0; i < 22; i++) {
+  const th = Math.PI / 2 + 0.25 + i / 22 * (Math.PI * 2 - 0.5) * 0.5 + (i % 2) * 0.03, s = i % 3 === 1 ? 0.86 : 0.9;
+  [th, -th].forEach((a, j) => { const p = elP(a, s); if (Math.cos(a) > 0.2) return; if (Math.hypot(p.x - HAN.x, p.z - HAN.z) < 8 || Math.hypot(p.x - 26, p.z + 12) < 9) return; if (rnd() < 0.25) return; palm(p.x, p.z, 0.6 + rnd() * 0.8, Math.atan2(p.x - ISL.x, (p.z - ISL.z) * 2) + Math.PI / 2 + (rnd() - 0.5) * 0.6); });
+}
+
+/* ---------- Rückseite: Vulkanblick, Schildkrötenbabys, Gezeitentümpel, Flaschenpost ---------- */
+const VBENCH = elP(Math.PI + 0.05, 0.93);
+{
+  const y = hRA(VBENCH.x, VBENCH.z);
+  add(box(1.7, 0.08, 0.45), '#8a6a48', VBENCH.x, y + 0.45, VBENCH.z, raG); add(box(1.7, 0.35, 0.07), '#8a6a48', VBENCH.x, y + 0.7, VBENCH.z + 0.22, raG);
+  [-0.7, 0.7].forEach(d => add(box(0.08, 0.45, 0.42), '#6b4a2a', VBENCH.x + d, y + 0.22, VBENCH.z, raG));
+  raCols.push({x0: VBENCH.x - 0.9, x1: VBENCH.x + 0.9, z0: VBENCH.z - 0.25, z1: VBENCH.z + 0.3});
+  add(box(0.1, 1.5, 0.1), '#6b4a2a', VBENCH.x + 1.6, y + 0.75, VBENCH.z + 0.2, raG);
+  const sg = add(new THREE.PlaneGeometry(1.4, 0.4), sign('Volcano View', 280, 80, '#f2e6d0', '#a5442a', 34), VBENCH.x + 1.6, y + 1.45, VBENCH.z + 0.14, raG, false); sg.rotation.y = Math.PI;
+  BAR_SEATS.vbench = {cam: [VBENCH.x + 0.6, y + 2.6, VBENCH.z + 3.2, -48, 7, -82], x: VBENCH.x, z: VBENCH.z - 0.05, yaw: Math.PI, y: y + 0.32, gy: 0, floor: y, standY: y, out: {x: VBENCH.x, z: VBENCH.z - 0.85}, msg: 'Watching the volcano smoke over the sea … walk or press F to get up'};
+}
+XACT.vbench = { where: 'ra', label: 'sit on the bench and watch the volcano', test: () => !swimming && dist2(P.x, P.z, VBENCH.x, VBENCH.z - 0.7) < 1.0, run() { sitDown('vbench'); } };
+// Schildkrötenbabys krabbeln vom Nest ins Meer
+const NEST_T = elP(Math.PI - 0.32, 0.9);
+const hatchlings = Array.from({length: 7}, (_, i) => {
+  const g = new THREE.Group(); raG.add(g); add(sph(1, 10), '#4a5a3a', 0, 0.05, 0, g).scale.set(0.07, 0.035, 0.09); add(sph(0.03, 8), '#6a7a5a', 0, 0.05, 0.1, g, false);
+  const fl = [-1, 1].map(s => { const f = add(box(0.08, 0.01, 0.03), '#4a5a3a', s * 0.08, 0.04, 0.03, g, false); return f; });
+  return {g, fl, t: i / 7, ox: (Math.random() - 0.5) * 1.6};
+});
+{ const y = hRA(NEST_T.x, NEST_T.z); add(sph(1, 12), '#d8c8a0', NEST_T.x, y - 0.02, NEST_T.z, raG, false).scale.set(0.7, 0.12, 0.7); for (let i = 0; i < 6; i++) add(sph(0.05, 6), '#f6f1e6', NEST_T.x + Math.cos(i) * 0.3, y + 0.05, NEST_T.z + Math.sin(i) * 0.3, raG, false);
+  add(box(0.06, 0.6, 0.06), '#6b4a2a', NEST_T.x + 0.9, y + 0.3, NEST_T.z, raG); add(new THREE.PlaneGeometry(0.9, 0.3), sign('Turtle nest. Shh!', 240, 80, '#f2e6d0', '#3f6a3a', 28), NEST_T.x + 0.9, y + 0.62, NEST_T.z - 0.04, raG, false).rotation.y = Math.PI; }
+let turtleSeen = false;
+// Krabben in den Gezeitentümpeln an der Westseite
+const POOLS = elP(-Math.PI / 2 - 0.15, 0.97);
+const crabs = Array.from({length: 5}, (_, i) => {
+  const g = new THREE.Group(); raG.add(g); add(sph(1, 10), '#d9452f', 0, 0.06, 0, g).scale.set(0.1, 0.05, 0.08);
+  [-1, 1].forEach(s => { add(sph(0.035, 6), '#e2553a', s * 0.11, 0.07, 0.07, g, false); add(sph(0.012, 6), '#111', s * 0.03, 0.12, 0.05, g, false); });
+  return {g, ph: i * 1.7, cx: POOLS.x + (i % 3 - 1) * 1.2, cz: POOLS.z + (i < 3 ? -1 : 1) * 0.9};
+});
+{ [[0, 0, 1.0], [1.6, 1.1, 0.7], [-1.4, 1.0, 0.6]].forEach(([dx, dz, r]) => { const y = hRA(POOLS.x + dx, POOLS.z + dz); const p = add(new THREE.CircleGeometry(r, 18), new THREE.MeshToonMaterial({color: '#4fc8d8', gradientMap: grad, transparent: true, opacity: 0.75}), POOLS.x + dx, y + 0.05, POOLS.z + dz, raG, false); p.rotation.x = -Math.PI / 2;
+  for (let i = 0; i < 4; i++) add(sph(0.18 + i * 0.03, 7), '#7a7468', POOLS.x + dx + Math.cos(i * 1.7) * r, y + 0.05, POOLS.z + dz + Math.sin(i * 1.7) * r, raG, false).scale.y = 0.5; }); }
+// Flaschenpost am Strand im Südwesten
+const BOTTLE = elP(Math.PI + 0.62, 0.96);
+const bottleM = (() => { const y = hRA(BOTTLE.x, BOTTLE.z); const b = add(cyl(0.07, 0.07, 0.32, 10), new THREE.MeshToonMaterial({color: '#7ac0a0', gradientMap: grad, transparent: true, opacity: 0.7}), BOTTLE.x, y + 0.07, BOTTLE.z, raG, false); b.rotation.z = Math.PI / 2 - 0.1; add(box(0.1, 0.05, 0.05), '#f2e6d0', BOTTLE.x, y + 0.08, BOTTLE.z, raG, false); return b; })();
+XACT.bottle = { where: 'ra', label: 'open the message in a bottle', test: () => !swimming && dist2(P.x, P.z, BOTTLE.x, BOTTLE.z) < 1.3, run() {
+  const msgs = ['"Whoever finds this: the best mango is at Yosi\'s. – A happy traveller, 2019"', '"Dear sea, please give my flip-flop back. – Maya"', '"I ran around this island 100 times. Your turn! – H."'];
+  toast('📜 ' + msgs[(workoutN + Math.floor(t / 60)) % 3]); } };
+// Wegweiser für die Inselrunde
+[elP(0.55, 0.95), elP(-0.55, 0.95)].forEach((p, i) => { const y = hRA(p.x, p.z); add(box(0.1, 1.5, 0.1), '#6b4a2a', p.x, y + 0.75, p.z, raG); raCols.push({x: p.x, z: p.z, r: 0.15});
+  add(new THREE.PlaneGeometry(1.5, 0.38), sign(i ? '← Island loop' : 'Island loop →', 300, 76, '#f2e6d0', '#3f6a3a', 32), p.x, y + 1.4, p.z + 0.07, raG, false); });
+RA_DESTS.push(['Hannah\'s beach house', 'east side, with outdoor gym', HAN.x + 4.6, HAN.z], ['Volcano View', 'bench on the back beach', VBENCH.x, VBENCH.z - 1.0], ['Turtle nest', 'back beach', NEST_T.x, NEST_T.z - 1.2], ['Tide pools', 'west side, crabs!', POOLS.x + 2.0, POOLS.z]);
+
+function updateRaja3(dt) {
+  // Boxsack schwingt aus
+  const bag = HAN_BAG; bag.userData.v = (bag.userData.v || 0) * Math.exp(-dt * 1.6); bag.rotation.x = Math.sin(t * 5) * 0.25 * bag.userData.v;
+  // Schildkrötenbabys
+  const ny = hRA(NEST_T.x, NEST_T.z);
+  hatchlings.forEach(h => {
+    h.t += dt * 0.035; if (h.t > 1) { h.t -= 1; h.ox = (Math.random() - 0.5) * 1.6; }
+    const dirx = Math.sin(Math.PI - 0.32), dirz = Math.cos(Math.PI - 0.32), d = h.t * 6.5;
+    const x = NEST_T.x + dirx * d + h.ox * (0.3 + h.t), z = NEST_T.z + dirz * d, y = hRA(x, z);
+    h.g.visible = y > SURF - 0.05; h.g.position.set(x, Math.max(y, SURF) , z); h.g.rotation.y = Math.atan2(dirx, dirz) + Math.sin(t * 6 + h.ox * 9) * 0.2;
+    h.fl.forEach((f, i) => { f.rotation.y = Math.sin(t * 10 + i * 3 + h.ox * 7) * 0.6; });
+  });
+  if (!turtleSeen && Math.hypot(P.x - NEST_T.x, P.z - NEST_T.z) < 5) { turtleSeen = true; toast('Baby turtles! They wobble from their nest straight into the sea. 🐢'); }
+  // Krabben laufen seitwärts hin und her, flüchten vor dir
+  crabs.forEach(c => {
+    const flee = Math.hypot(P.x - c.cx, P.z - c.cz) < 2.2;
+    c.ph += dt * (flee ? 3 : 0.6);
+    const x = c.cx + Math.sin(c.ph) * (flee ? 1.4 : 0.6), z = c.cz + (flee ? Math.sign(c.cz - P.z || 1) * 0.6 : 0);
+    c.g.position.set(x, hRA(x, z) + 0.01, z); c.g.rotation.y = 0;
+  });
+  bottleM.rotation.y = Math.sin(t * 0.8) * 0.15;
+}
+
+/* =====================================================================
+   RAJA AMPAT TEIL 4: das große Riff
+   Korallenring rund um die ganze Insel, große Korallenblöcke (Bommies)
+   mit eigenen Fischwolken, Steilwand hinten, Wrack mit Schatztruhe,
+   Felsbogen zum Durchtauchen. Muränen, Oktopus, Seeschlange,
+   Rotfeuerfische, Nacktschnecken, Seepferdchen, Sepia, Zackenbarsch,
+   Papageifische und ab und zu ein Walhai. Fische weichen dir aus.
+   ===================================================================== */
+DIVELOG.push(
+  {id: 'parrotfish', name: 'Parrotfish', r: 3}, {id: 'moray', name: 'Moray eel', r: 2.4}, {id: 'octopus', name: 'Octopus', r: 3}, {id: 'seasnake', name: 'Banded sea snake', r: 3},
+  {id: 'lionfish', name: 'Lionfish', r: 2.6}, {id: 'nudibranch', name: 'Nudibranch', r: 1.8}, {id: 'seahorse', name: 'Pygmy seahorse', r: 1.8}, {id: 'cuttlefish', name: 'Cuttlefish', r: 3},
+  {id: 'grouper', name: 'Giant grouper', r: 4}, {id: 'whaleshark', name: 'Whale shark', r: 10}, {id: 'wreck', name: 'Old shipwreck', r: 6}, {id: 'arch', name: 'Swim-through arch', r: 1.8}
+);
+const uwY = (x, z) => hRA(x, z);
+const brainCanvas = canvasOnly(128, 128, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b8b8b8'; g.lineWidth = 3; for (let y = 6; y < h; y += 11) { g.beginPath(); for (let x = 0; x <= w; x += 4) g.lineTo(x, y + Math.sin(x * 0.18 + y) * 4); g.stroke(); } });
+const brainMat = new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, map: texFrom(brainCanvas, 2, 2)});
+const latticeCanvas = canvasOnly(128, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#ffffff'; g.lineWidth = 3; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(w / 2, h); g.lineTo(i / 13 * w, 0); g.stroke(); } for (let r = 12; r < 70; r += 11) { g.beginPath(); g.arc(w / 2, h, r, Math.PI, 0); g.stroke(); } });
+const fanMat2 = new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, map: texFrom(latticeCanvas, 1, 1), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide});
+const vivid = ['#ff5a8a', '#ffb02e', '#8a5aff', '#2fd6c0', '#ff7a3a', '#ffd43b', '#5aa8ff', '#ff3a5a', '#c86aff', '#6ae05a'];
+
+/* ---------- Korallenring rund um die Insel ---------- */
+const ringPts = [];
+for (let i = 0; i < 900 && ringPts.length < 520; i++) {
+  const th = rnd() * Math.PI * 2, s = 1.1 + rnd() * 0.5, x = ISL.x + Math.sin(th) * ISL.rx * s, z = ISL.z + Math.cos(th) * ISL.rz * s, h = uwY(x, z);
+  if (h > -1.3 || h < -12 || KARST.some(k => Math.hypot(x - k.x, z - k.z) < k.r) || Math.abs(x - RA_JETTY.x) < 2.5 && z > -4 && z < 18) continue;
+  ringPts.push([x, h, z, th]);
+}
+const rp = (n, off) => ringPts.filter((_, i) => i % n === off);
+tint(instanced(rockGeo2, whiteToon(), rp(3, 0), ([x, h, z]) => { const s = 0.7 + rnd() * 1.2; ID.position.set(x, h + 0.15, z); ID.scale.set(s * 1.3, s * 0.7, s); ID.rotation.set(0, rnd() * 6, 0); }), ['#8a8478', '#7a8a8a', '#9a8a7a']);
+tint(instanced(sph(1, 14), brainMat, rp(3, 1), ([x, h, z]) => { const s = 0.4 + rnd() * 0.6; ID.position.set(x + 0.5, h + s * 0.35, z); ID.scale.set(s, s * 0.65, s); ID.rotation.set(0, rnd() * 6, 0); }), ['#e8c070', '#d9a0ff', '#9ae0b0', '#ffb090', '#c8d870']);
+const stag = []; rp(4, 2).forEach(([x, h, z]) => { for (let k = 0; k < 7; k++) stag.push([x + (rnd() - 0.5) * 0.9, h, z + (rnd() - 0.5) * 0.9, rnd(), rnd()]); });
+tint(instanced(cyl(0.045, 0.07, 1, 6), whiteToon(), stag, ([x, h, z, a, b]) => { ID.position.set(x, h + 0.4, z); ID.scale.set(1, 0.6 + a * 0.7, 1); ID.rotation.set((a - 0.5) * 1.1, b * 6, (b - 0.5) * 1.1); }), ['#c8a0ff', '#ffd43b', '#7ab8ff', '#ff9ac0']);
+const plates = []; rp(5, 3).forEach(([x, h, z]) => { for (let k = 0; k < 3; k++) plates.push([x - 0.6, h + 0.25 + k * 0.32, z + 0.4, 1.1 - k * 0.25, k]); });
+tint(instanced(cyl(1, 0.85, 0.08, 16), whiteToon(), plates, ([x, h, z, s, k]) => { ID.position.set(x + k * 0.1, h, z); ID.scale.set(s, 1, s * 0.85); ID.rotation.set(0.1 * k, k, 0.08); }), ['#7ae0c8', '#9fd0ff', '#e8b8ff', '#c8f0a0']);
+const tubes = []; rp(6, 4).forEach(([x, h, z]) => { for (let k = 0; k < 3; k++) tubes.push([x + 0.7 + k * 0.22, h, z - 0.3 + (k % 2) * 0.25, 0.6 + k * 0.25]); });
+tint(instanced(new THREE.CylinderGeometry(0.13, 0.1, 1, 10, 1, true), new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, side: THREE.DoubleSide}), tubes, ([x, h, z, s]) => { ID.position.set(x, h + s / 2, z); ID.scale.set(1, s, 1); ID.rotation.set(0, 0, 0); }), ['#b05aff', '#ff8a3a', '#ffd43b', '#3ac8ff']);
+const softT = []; rp(5, 0).forEach(([x, h, z]) => { for (let k = 0; k < 6; k++) softT.push([x - 0.3 + (rnd() - 0.5) * 0.7, h, z - 0.8 + (rnd() - 0.5) * 0.6, rnd()]); });
+tint(instanced(sph(1, 8), whiteToon(), softT, ([x, h, z, a]) => { const s = 0.14 + a * 0.18; ID.position.set(x, h + 0.25 + a * 0.4, z); ID.scale.set(s, s * 1.3, s); ID.rotation.set(0, 0, 0); }), ['#ff6ab0', '#ff9ad0', '#d07aff', '#ffb07a', '#ff4a6a']);
+const barrels = rp(9, 7);
+tint(instanced(new THREE.LatheGeometry([[0.3, 0], [0.45, 0.3], [0.55, 0.7], [0.5, 1.0], [0.42, 1.0], [0.45, 0.7], [0.36, 0.3], [0.2, 0.05]].map(([a, b]) => new THREE.Vector2(a, b)), 14), new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, side: THREE.DoubleSide}), barrels, ([x, h, z]) => { const s = 0.9 + rnd() * 0.9; ID.position.set(x + 1.0, h - 0.05, z + 0.8); ID.scale.setScalar(s); ID.rotation.set(0, rnd() * 6, 0); }), ['#b8584a', '#c86a4a', '#9a5a6a']);
+const fans2 = rp(5, 1).map(([x, h, z, th], i) => [x - 0.8, h, z - 0.5, th, 0.9 + (i % 4) * 0.35, i]);
+const fan2IM = tint(instanced(new THREE.CircleGeometry(1, 18, 0, Math.PI), fanMat2, fans2, () => {}), ['#ff5a3a', '#ff8a2a', '#d84aff', '#ffd43b', '#ff3a7a']);
+// große Fächer und Wandkorallen an der Steilkante hinten
+const wallPts = []; for (let i = 0; i < 400 && wallPts.length < 110; i++) { const th = Math.PI + (rnd() - 0.5) * 2.4, s = 1.5 + rnd() * 0.4, x = ISL.x + Math.sin(th) * ISL.rx * s, z = ISL.z + Math.cos(th) * ISL.rz * s, h = uwY(x, z); if (h < -6 && h > -15) wallPts.push([x, h, z, th]); }
+tint(instanced(sph(1, 10), brainMat, wallPts, ([x, h, z]) => { const s = 0.5 + rnd() * 0.8; ID.position.set(x, h + 0.2, z); ID.scale.set(s * 1.2, s * 0.5, s); ID.rotation.set(rnd() * 0.5, rnd() * 6, 0); }), ['#ff8a5a', '#e8a0ff', '#ffd070', '#7ad0ff']);
+const bigFans = wallPts.filter((_, i) => i % 3 === 0).map(([x, h, z, th], i) => [x, h, z, th, 1.6 + (i % 3) * 0.5, i + 40]);
+const bigFanIM = tint(instanced(new THREE.CircleGeometry(1, 20, 0, Math.PI), fanMat2, bigFans, () => {}), ['#ff4a3a', '#ff7a2a', '#c84aff']);
+function swayFans(im, list, tt) { list.forEach(([x, h, z, th, s, ph], i) => { ID.position.set(x, h + 0.05, z); ID.scale.setScalar(s); ID.rotation.set(Math.sin(tt * 0.8 + ph) * 0.1, th + Math.PI / 2, 0); ID.updateMatrix(); im.setMatrixAt(i, ID.matrix); }); im.instanceMatrix.needsUpdate = true; }
+swayFans(fan2IM, fans2, 0); swayFans(bigFanIM, bigFans, 0);
+
+/* ---------- Bommies: große Korallenblöcke mit Fischwolken ---------- */
+const BOMMIES = [];
+for (let i = 0; i < 9; i++) {
+  const th = i / 9 * Math.PI * 2 + 0.3, s = 1.28 + (i % 3) * 0.06, x = ISL.x + Math.sin(th) * ISL.rx * s, z = ISL.z + Math.cos(th) * ISL.rz * s, h = uwY(x, z);
+  if (h > -3 || Math.abs(x - RA_JETTY.x) < 4 && z > -4) continue;
+  const g = new THREE.Group(); g.position.set(x, h, z); uwG.add(g);
+  add(rockGeo2, '#7a7468', 0, 0.6, 0, g).scale.set(1.8, 1.3, 1.5);
+  add(rockGeo2, '#8a8478', 0.5, 1.7, 0.2, g).scale.set(1.1, 0.9, 1.0);
+  add(sph(0.8, 14), brainMat.clone(), -0.6, 2.1, 0.3, g).material.color.set(vivid[i % 10]);
+  add(sph(0.55, 14), brainMat.clone(), 0.8, 2.4, -0.4, g).material.color.set(vivid[(i + 3) % 10]);
+  for (let k = 0; k < 5; k++) { const p = add(cyl(1, 0.85, 0.07, 14), vivid[(i + k * 2) % 10], (k - 2) * 0.45, 1.3 + k * 0.35, (k % 2 ? 0.9 : -0.8), g, false); p.scale.set(0.6 - k * 0.04, 1, 0.5); p.rotation.set(0.15, k, 0.1); }
+  for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; add(cyl(0.05, 0.07, 0.7, 6), vivid[(i + k) % 10], Math.cos(a) * 1.1, 2.6 + (k % 3) * 0.2, Math.sin(a) * 0.9, g, false).rotation.set(Math.sin(a) * 0.5, 0, Math.cos(a) * 0.5); }
+  const N = 46, im = new THREE.InstancedMesh(sph(1, 6), whiteToon(), N); tint(im, [['#ffd43b', '#ff9f43'], ['#4ad0ff', '#7ae0ff'], ['#ff7aa8', '#ffb3c6'], ['#b8ff7a', '#ffd43b']][i % 4]); im.frustumCulled = false; uwG.add(im);
+  const fish = Array.from({length: N}, () => ({a: rnd() * 6.28, r: 1.6 + rnd() * 1.6, y: 0.8 + rnd() * 2.6, sp: (0.4 + rnd() * 0.5) * (i % 2 ? 1 : -1), dx: 0, dy: 0, dz: 0}));
+  BOMMIES.push({g, x, h, z, im, fish, N});
+}
+
+/* ---------- Fische weichen dir aus ---------- */
+const M4 = new THREE.Matrix4(), V3 = new THREE.Vector3();
+function fleeIM(im, n, rad = 2.2) {
+  const px = P.x, pyy = py + 0.6, pz = P.z; let any = false;
+  for (let i = 0; i < n; i++) { im.getMatrixAt(i, M4); const e = M4.elements, dx = e[12] - px, dy = e[13] - pyy, dz = e[14] - pz, d = Math.hypot(dx, dy, dz);
+    if (d < rad && d > 0.01) { const k = (rad - d) / d * 0.9; e[12] += dx * k; e[13] += dy * k * 0.6; e[14] += dz * k; im.setMatrixAt(i, M4); any = true; } }
+  if (any) im.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- Wrack mit Schatztruhe (Rückseite) ---------- */
+const WRECK = elP(Math.PI + 0.55, 1.62); WRECK.y = uwY(WRECK.x, WRECK.z);
+const wreckG = new THREE.Group(); wreckG.position.set(WRECK.x, WRECK.y - 0.3, WRECK.z); wreckG.rotation.set(0.05, 0.7, 0.22); uwG.add(wreckG);
+let chestLid, chestGlow, chestOpen = false;
+{
+  const g = wreckG, wood = '#5a4a3a', wood2 = '#4a3a2e', rust = '#7a4a3a';
+  // Rumpf aus Spanten und Planken, hinten aufgebrochen
+  for (let i = 0; i < 9; i++) { const z = -4 + i, w = 1.6 - Math.abs(i - 4) * 0.12 - (i === 0 ? 0.6 : 0);
+    [-1, 1].forEach(sx => { if (i > 6 && sx > 0) return; add(box(0.12, 1.6, 1.02), i % 2 ? wood : wood2, sx * w, 0.8, z, g); });
+    add(box(w * 2, 0.12, 1.02), wood2, 0, 0.06, z, g); }
+  [-1, 1].forEach(sx => add(box(0.1, 0.12, 9), rust, sx * 1.55, 1.62, 0, g, false));
+  add(new THREE.ConeGeometry(1.4, 2.2, 4, 1, true), wood, 0, 0.8, -5.0, g).rotation.set(-Math.PI / 2, Math.PI / 4, 0);
+  add(box(2.2, 1.0, 1.8), wood2, 0, 2.0, -1.5, g); add(box(0.9, 0.6, 0.05), '#1e2a30', 0, 2.1, -0.59, g, false);
+  const mast = add(cyl(0.12, 0.14, 4.2, 8), wood, 0.2, 2.5, 1.5, g); mast.rotation.z = 0.9;
+  add(cyl(0.1, 0.1, 2.2, 8), wood, 2.2, 0.3, 3.4, g).rotation.set(1.3, 0, 0.4);
+  for (let i = 0; i < 26; i++) add(sph(0.12 + (i % 4) * 0.08, 8), vivid[i % 10], (rnd() - 0.5) * 3, 1.5 + rnd() * 0.8, -4 + rnd() * 8, g, false).scale.y = 0.6;
+  for (let i = 0; i < 6; i++) { const f = add(new THREE.CircleGeometry(0.6, 14, 0, Math.PI), fanMat2.clone(), (i % 2 ? 1 : -1) * 1.6, 1.6, -3 + i * 1.2, g, false); f.material.color.set(['#ff5a3a', '#d84aff', '#ffd43b'][i % 3]); f.rotation.y = Math.PI / 2; }
+  // Truhe im offenen Laderaum
+  const ch2 = new THREE.Group(); ch2.position.set(0, 0.12, 2.6); g.add(ch2);
+  add(box(0.8, 0.45, 0.5), '#7a4a26', 0, 0.22, 0, ch2); add(box(0.84, 0.06, 0.54), '#d9a52f', 0, 0.42, 0, ch2, false);
+  chestLid = new THREE.Group(); chestLid.position.set(0, 0.45, -0.25); ch2.add(chestLid); add(box(0.8, 0.18, 0.5), '#8a5a2e', 0, 0.09, 0.25, chestLid); add(box(0.84, 0.04, 0.54), '#d9a52f', 0, 0.16, 0.25, chestLid, false);
+  for (let i = 0; i < 7; i++) add(cyl(0.06, 0.06, 0.02, 10), '#ffd43b', (i - 3) * 0.1, 0.44, (i % 2) * 0.1 - 0.05, ch2, false);
+  chestGlow = add(sph(0.35, 12), new THREE.MeshBasicMaterial({color: '#ffe27a', transparent: true, opacity: 0}), 0, 0.5, 0, ch2, false);
+}
+const wreckWorld = () => { const v = new THREE.Vector3(0, 0.4, 2.6); wreckG.localToWorld(v); return v; };
+// Zackenbarsch wohnt am Wrack
+const grouper = new THREE.Group(); uwG.add(grouper);
+add(sph(1, 14), '#7a6a5a', 0, 0, 0, grouper).scale.set(0.55, 0.5, 1.15); add(sph(1, 10), '#6a5a4a', 0, -0.05, 1.0, grouper).scale.set(0.4, 0.36, 0.3);
+add(new THREE.ConeGeometry(0.45, 0.6, 4), '#6a5a4a', 0, 0, -1.3, grouper).rotation.x = -Math.PI / 2; [1, -1].forEach(s => { add(sph(0.06, 8), '#111', s * 0.32, 0.15, 0.85, grouper, false); add(sph(1, 8), '#5a4a3a', s * 0.5, -0.1, 0.2, grouper, false).scale.set(0.25, 0.08, 0.2); });
+for (let i = 0; i < 18; i++) add(sph(0.06, 6), '#e8dcc0', (rnd() - 0.5) * 1.0, (rnd() - 0.3) * 0.8, (rnd() - 0.5) * 2.0, grouper, false);
+
+/* ---------- Felsbogen zum Durchtauchen ---------- */
+const ARCH = elP(1.25, 1.33); ARCH.y = uwY(ARCH.x, ARCH.z);
+{
+  const g = new THREE.Group(); g.position.set(ARCH.x, ARCH.y - 0.2, ARCH.z); g.rotation.y = 1.25; uwG.add(g);
+  const a = add(new THREE.TorusGeometry(2.0, 0.75, 8, 18, Math.PI), '#7a7468', 0, 0, 0, g); a.scale.set(1, 1.15, 1.2);
+  for (let i = 0; i < 30; i++) { const ang = rnd() * Math.PI, r = 2.0 + (rnd() - 0.5) * 0.6; add(sph(0.12 + rnd() * 0.14, 8), vivid[i % 10], Math.cos(ang) * r, Math.sin(ang) * r * 1.15 + 0.4, (rnd() - 0.5) * 1.6, g, false); }
+  ARCH.glow = []; for (let i = 0; i < 16; i++) { const ang = rnd() * Math.PI, m = add(sph(0.05, 6), new THREE.MeshBasicMaterial({color: ['#7affe0', '#7ab8ff', '#e07aff'][i % 3]}), Math.cos(ang) * 1.35, Math.sin(ang) * 1.5, (rnd() - 0.5) * 1.2, g, false); ARCH.glow.push(m); }
+}
+
+/* ---------- Tiere ---------- */
+const nearUW = (x, y, z, r) => place === 'ra' && py < SURF - 0.2 && near3(x, y, z, r);
+// Muränen in Felslöchern
+const MORAYS = [rp(17, 5)[0], rp(17, 9)[0], [WRECK.x + 1.6, WRECK.y, WRECK.z - 1.2]].filter(Boolean).map(([x, h, z], i) => {
+  const g = new THREE.Group(); g.position.set(x, h + 0.35, z); g.rotation.y = i * 2.1; uwG.add(g);
+  add(rockGeo2, '#6a665e', 0, 0, -0.45, g).scale.set(0.9, 0.7, 0.8); add(cyl(0.2, 0.2, 0.1, 12), '#141414', 0, 0.05, 0.3, g, false).rotation.x = Math.PI / 2;
+  const eel = new THREE.Group(); eel.position.set(0, 0.05, 0.25); g.add(eel);
+  const col = i === 1 ? '#c8b84a' : '#5a7a3a';
+  for (let k = 0; k < 4; k++) add(sph(0.13, 10), col, 0, 0, -k * 0.18, eel, false).scale.set(1, 1.1, 1.4);
+  const head = new THREE.Group(); head.position.set(0, 0.02, 0.12); eel.add(head); add(sph(1, 12), col, 0, 0, 0.1, head).scale.set(0.12, 0.13, 0.22);
+  const jaw = new THREE.Group(); jaw.position.set(0, -0.04, 0.0); head.add(jaw); add(sph(1, 10), col, 0, -0.03, 0.12, jaw, false).scale.set(0.1, 0.05, 0.2);
+  [1, -1].forEach(s => { add(sph(0.025, 6), '#f2f0a0', s * 0.08, 0.06, 0.2, head, false); add(sph(0.012, 6), '#111', s * 0.09, 0.065, 0.215, head, false); });
+  return {g, eel, jaw, x, y: h + 0.4, z, out: 1, ph: i * 1.3};
+});
+// Oktopus mit Tarnfarben und Tintenwolke
+const OCTO = (() => { const p = rp(13, 4)[1] || ringPts[11]; return {hx: p[0], hy: p[1], hz: p[2], x: p[0], y: p[1] + 0.35, z: p[2], flee: 0, vx: 0, vy: 0, vz: 0}; })();
+const octoG = new THREE.Group(); uwG.add(octoG);
+const octoMat = new THREE.MeshToonMaterial({color: '#c86a3a', gradientMap: grad});
+add(sph(1, 14), octoMat, 0, 0.35, -0.1, octoG).scale.set(0.32, 0.4, 0.4);
+[1, -1].forEach(s => { add(sph(0.07, 8), '#f2e6a0', s * 0.15, 0.25, 0.18, octoG, false); add(sph(0.035, 6), '#111', s * 0.16, 0.25, 0.23, octoG, false); });
+const octoArms = Array.from({length: 8}, (_, i) => { const a = i / 8 * 6.28, root = new THREE.Group(); root.position.set(Math.cos(a) * 0.14, 0.12, Math.sin(a) * 0.14); root.rotation.y = -a + Math.PI / 2; octoG.add(root);
+  const segs = []; let par = root; for (let k = 0; k < 4; k++) { const sg = new THREE.Group(); sg.position.z = k ? 0.17 : 0; par.add(sg); add(sph(1, 6), octoMat, 0, 0, 0.09, sg, false).scale.set(0.065 - k * 0.012, 0.065 - k * 0.012, 0.11); segs.push(sg); par = sg; }
+  return {segs, ph: i * 0.8}; });
+const ink = Array.from({length: 6}, () => ({m: add(sph(0.4, 8), new THREE.MeshBasicMaterial({color: '#141420', transparent: true, opacity: 0}), 0, -60, 0, uwG, false), life: 0}));
+// Seeschlange, schwarz-weiß gebändert
+const SNAKE = {cx: elP(-0.9, 1.3).x, cz: elP(-0.9, 1.3).z};
+const snakeSegs = Array.from({length: 16}, (_, i) => add(sph(1, 8), i % 2 ? '#1e1e22' : '#e8eef2', 0, -60, 0, uwG, false));
+snakeSegs.forEach((m, i) => m.scale.setScalar(0.07 - Math.max(0, i - 11) * 0.008));
+// Rotfeuerfische
+const stripeCanvas = canvasOnly(64, 64, (g, w, h) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#c8283a'; g.fillRect(i * 8, 0, 8, h); } });
+const stripeMat = new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, map: texFrom(stripeCanvas, 1, 1)});
+const LIONS = BOMMIES.slice(0, 5).map((b, i) => {
+  const g = new THREE.Group(); uwG.add(g); add(sph(1, 12), stripeMat, 0, 0, 0, g).scale.set(0.13, 0.17, 0.3);
+  for (let k = 0; k < 9; k++) { const sp = add(new THREE.ConeGeometry(0.025, 0.42, 4), stripeMat, 0, 0.12, -0.12 + k * 0.03, g, false); sp.rotation.set(-0.3 - k * 0.05, 0, (k - 4) * 0.08); sp.position.y = 0.3; }
+  [1, -1].forEach(s => { const fn = add(new THREE.CircleGeometry(0.35, 10, 0, Math.PI * 0.8), new THREE.MeshToonMaterial({color: '#ffd0d8', gradientMap: grad, side: THREE.DoubleSide, transparent: true, opacity: 0.85}), s * 0.1, 0, 0.05, g, false); fn.rotation.set(0, s * 1.2, -0.6 * s); });
+  return {g, b, ph: i * 1.7};
+});
+// Nacktschnecken auf dem Riff
+const NUDIS = rp(19, 2).slice(0, 8).map(([x, h, z], i) => {
+  const g = new THREE.Group(); g.position.set(x + 0.4, h + 0.1, z + 0.6); uwG.add(g);
+  const c = [['#7a3aff', '#ffb02e'], ['#2f6fff', '#ffd43b'], ['#ff3a7a', '#ffffff'], ['#ffd43b', '#2fd6c0']][i % 4];
+  add(sph(1, 10), c[0], 0, 0.05, 0, g, false).scale.set(0.06, 0.04, 0.16); add(box(0.13, 0.01, 0.3), c[1], 0, 0.03, 0, g, false);
+  for (let k = 0; k < 5; k++) add(sph(0.022, 6), c[1], Math.cos(k * 1.25) * 0.04, 0.1, -0.12 + Math.sin(k * 1.25) * 0.02, g, false);
+  [1, -1].forEach(s => add(cyl(0.008, 0.012, 0.07, 5), c[1], s * 0.03, 0.1, 0.13, g, false));
+  return {g, x: x + 0.4, y: h + 0.1, z: z + 0.6, ph: i};
+});
+// Pygmäen-Seepferdchen an großen Fächern
+const HORSES = bigFans.filter((_, i) => i % 5 === 1).slice(0, 4).map(([x, h, z, th, s], i) => {
+  const g = new THREE.Group(); g.position.set(x + Math.cos(th) * 0.12, h + s * 0.55, z - Math.sin(th) * 0.12); uwG.add(g);
+  const c = i % 2 ? '#ff8a5a' : '#ffd43b';
+  add(sph(1, 8), c, 0, 0.1, 0, g, false).scale.set(0.05, 0.09, 0.05); add(sph(0.045, 8), c, 0, 0.21, 0.02, g, false); const sn = add(cyl(0.012, 0.018, 0.07, 5), c, 0, 0.21, 0.07, g, false); sn.rotation.x = Math.PI / 2;
+  for (let k = 0; k < 4; k++) add(sph(0.03 - k * 0.005, 6), c, 0, 0.02 - k * 0.04, -0.02 + Math.sin(k) * 0.03, g, false);
+  return {g, x: g.position.x, y: g.position.y, z: g.position.z, ph: i};
+});
+// Sepia mit Farbwellen
+const CUTTLE = elP(0.35, 1.2); CUTTLE.y = Math.max(uwY(CUTTLE.x, CUTTLE.z) + 1.0, -3);
+const cuttleG = new THREE.Group(); uwG.add(cuttleG);
+const cuttleMat = new THREE.MeshToonMaterial({color: '#c8a890', gradientMap: grad, emissive: '#000000'});
+add(sph(1, 14), cuttleMat, 0, 0, 0, cuttleG).scale.set(0.22, 0.16, 0.5);
+const cuttleFin = [1, -1].map(s => { const f = add(box(0.06, 0.012, 0.85), '#e8d0c0', s * 0.22, 0, 0, cuttleG, false); return f; });
+[1, -1].forEach(s => add(sph(0.05, 8), '#2a2a2a', s * 0.15, 0.06, 0.32, cuttleG, false));
+for (let k = 0; k < 6; k++) add(cyl(0.012, 0.02, 0.25, 4), '#c8a890', (k - 2.5) * 0.03, -0.02, 0.6, cuttleG, false).rotation.x = Math.PI / 2;
+// Papageifische, bunte Riesen zwischen den Bommies
+const parrotCanvas = canvasOnly(64, 32, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#2fd6c0'); gr.addColorStop(0.5, '#5aa8ff'); gr.addColorStop(1, '#ff7ab8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = '#ffd43b'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(i * 11, h / 2, 8, 0, 3); g.stroke(); } });
+const parrotMat = new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, map: texFrom(parrotCanvas, 1, 1)});
+const PARROTS = Array.from({length: 6}, (_, i) => { const g = new THREE.Group(); uwG.add(g); add(sph(1, 12), parrotMat, 0, 0, 0, g).scale.set(0.2, 0.28, 0.55); add(sph(1, 8), '#f2f0e0', 0, -0.04, 0.5, g, false).scale.set(0.12, 0.1, 0.1); const tl = add(new THREE.ConeGeometry(0.22, 0.3, 4), parrotMat, 0, 0, -0.62, g, false); tl.rotation.x = -Math.PI / 2; return {g, tl, i, a: i * 1.1}; });
+// Walhai: kommt ab und zu an der Riffkante hinten vorbei
+const whaleCanvas = canvasOnly(256, 128, (g, w, h) => { g.fillStyle = '#4a5f78'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8eef2'; for (let i = 0; i < 160; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h * 0.6, 2 + Math.random() * 2, 0, 7); g.fill(); } g.fillStyle = '#dfe6ea'; g.fillRect(0, h * 0.68, w, h * 0.32); g.strokeStyle = '#dfe6ea'; g.lineWidth = 2; for (let x = 10; x < w; x += 22) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h * 0.6); g.stroke(); } });
+const whaleMat = new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, map: texFrom(whaleCanvas, 1, 1)});
+const whale = new THREE.Group(); uwG.add(whale);
+add(sph(1, 20), whaleMat, 0, 0, 0, whale).scale.set(1.3, 1.0, 4.4);
+add(box(1.9, 0.1, 0.3), '#2a3a4a', 0, -0.2, 3.85, whale, false);
+const wTail = new THREE.Group(); wTail.position.set(0, 0, -4.1); whale.add(wTail); const tf = add(new THREE.ConeGeometry(0.4, 2.6, 4), whaleMat, 0, 0.5, -0.5, wTail, false); tf.rotation.x = 0.6; const tf2 = add(new THREE.ConeGeometry(0.3, 1.6, 4), whaleMat, 0, -0.5, -0.4, wTail, false); tf2.rotation.x = Math.PI - 0.6;
+const dorsal = add(new THREE.ConeGeometry(0.25, 1.1, 4), whaleMat, 0, 1.25, -0.8, whale, false); dorsal.rotation.x = -0.4;
+[1, -1].forEach(s => { const pf = add(box(1.6, 0.1, 0.7), '#4a5f78', s * 1.6, -0.45, 1.2, whale, false); pf.rotation.z = s * 0.35; add(sph(0.08, 8), '#111', s * 0.9, 0.05, 3.8, whale, false); });
+whale.visible = false;
+const wRemoras = [0, 1, 2].map(i => add(sph(1, 8), '#3a4a5a', (i - 1) * 0.5, -0.95, 1.5 - i * 0.6, whale, false).scale.set(0.08, 0.06, 0.3));
+let whaleT = 25;
+
+let reefIntro = false;
+function updateReef(dt) {
+  if (place !== 'ra') return;
+  const under = py < SURF - 0.2;
+  // Bommie-Fische kreisen und weichen aus
+  BOMMIES.forEach(B => {
+    const close = Math.hypot(P.x - B.x, P.z - B.z) < 14;
+    if (!close && Math.floor(t * 10) % 3) return;
+    B.fish.forEach((f, i) => { f.a += dt * f.sp; let x = B.x + Math.cos(f.a) * f.r, y = B.h + f.y + Math.sin(t * 1.3 + i) * 0.15, z = B.z + Math.sin(f.a) * f.r * 0.8;
+      if (under) { const dx = x - P.x, dy = y - py - 0.6, dz = z - P.z, d = Math.hypot(dx, dy, dz); if (d < 2.4) { const k = (2.4 - d) / Math.max(d, 0.1); f.dx += (dx * k - f.dx) * 0.2; f.dy += (dy * k * 0.5 - f.dy) * 0.2; f.dz += (dz * k - f.dz) * 0.2; } }
+      f.dx *= 0.96; f.dy *= 0.96; f.dz *= 0.96;
+      ID.position.set(x + f.dx, y + f.dy, z + f.dz); ID.rotation.set(0, -f.a + (f.sp > 0 ? 0 : Math.PI), 0); ID.scale.set(0.16, 0.09, 0.05); ID.updateMatrix(); B.im.setMatrixAt(i, ID.matrix); });
+    B.im.instanceMatrix.needsUpdate = true;
+  });
+  if (under) { SCHOOLS.forEach(S => { if (Math.hypot(P.x - S.cx, P.z - S.cz) < S.r + 8) fleeIM(S.im, S.n, 2.4); }); fleeIM(reefIM, REEF_N, 1.8); }
+  swayFans(fan2IM, fans2, t); if (Math.floor(t * 20) % 2) swayFans(bigFanIM, bigFans, t);
+  // Papageifische ziehen zwischen den Bommies umher
+  PARROTS.forEach(p => { const B = BOMMIES[p.i % BOMMIES.length], B2 = BOMMIES[(p.i + 1) % BOMMIES.length]; p.a += dt * 0.05; const k = (Math.sin(p.a) + 1) / 2, x = lerpA(B.x, B2.x, k) + Math.sin(t * 0.7 + p.i) * 2, z = lerpA(B.z, B2.z, k) + Math.cos(t * 0.6 + p.i) * 2, y = lerpA(B.h, B2.h, k) + 1.5 + Math.sin(t + p.i) * 0.4;
+    const dx = x - p.g.position.x, dz = z - p.g.position.z; p.g.position.set(x, y, z); if (Math.abs(dx) + Math.abs(dz) > 1e-4) p.g.rotation.y = Math.atan2(dx, dz); p.tl.rotation.y = Math.sin(t * 6 + p.i) * 0.4;
+    if (nearUW(x, y, z, 3)) logSpecies('parrotfish'); });
+  // Muränen: schauen heraus, schnappen, ziehen sich zurück, wenn du nah bist
+  MORAYS.forEach(m => { const near = nearUW(m.x, m.y, m.z, 1.6); m.out += ((near ? 0.15 : 1) - m.out) * Math.min(1, dt * (near ? 6 : 0.8)); m.eel.position.z = -0.35 + m.out * 0.6; m.jaw.rotation.x = Math.max(0, Math.sin(t * 1.7 + m.ph)) * 0.45 * m.out; if (nearUW(m.x, m.y, m.z, 2.6)) logSpecies('moray'); });
+  // Oktopus: Farbwechsel, Flucht mit Tinte
+  { const o = OCTO, dP = Math.hypot(P.x - o.x, py + 0.6 - o.y, P.z - o.z);
+    if (under && dP < 2.2 && o.flee <= 0) { o.flee = 5; const dx = o.x - P.x, dz = o.z - P.z, d = Math.hypot(dx, dz) || 1; o.vx = dx / d * 4; o.vz = dz / d * 4; o.vy = 1.2; logSpecies('octopus'); toast('Whoosh! The octopus jets away in a cloud of ink.'); ink.forEach((k, i) => { k.life = 2 + i * 0.2; k.m.position.set(o.x + (rnd() - 0.5) * 0.5, o.y + rnd() * 0.4, o.z + (rnd() - 0.5) * 0.5); }); }
+    if (o.flee > 0) { o.flee -= dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.vx *= 0.96; o.vz *= 0.96; o.vy -= dt * 0.8; const g = uwY(o.x, o.z) + 0.35; if (o.y < g) { o.y = g; o.vy = 0; } }
+    else { o.x += (o.hx - o.x) * dt * 0.05; o.z += (o.hz - o.z) * dt * 0.05; o.y += (uwY(o.x, o.z) + 0.35 - o.y) * dt; }
+    octoG.position.set(o.x, o.y - 0.2, o.z); octoG.rotation.y = o.flee > 0 ? Math.atan2(-o.vx, -o.vz) : Math.sin(t * 0.3) * 0.5; octoG.rotation.x = o.flee > 0 ? 1.2 : 0;
+    const camo = (Math.sin(t * 0.4) + 1) / 2; octoMat.color.setRGB(0.55 + camo * 0.3, 0.3 + camo * 0.12, 0.18 + (1 - camo) * 0.15);
+    octoArms.forEach(a => a.segs.forEach((sg, k) => { sg.rotation.x = (o.flee > 0 ? 0.05 : 0.45) + Math.sin(t * 2 + a.ph + k) * 0.25; sg.rotation.y = Math.sin(t * 1.5 + a.ph * 2 + k) * 0.2; }));
+    ink.forEach(k => { if (k.life <= 0) return; k.life -= dt; const kk = Math.max(0, k.life); k.m.scale.setScalar(1 + (2.6 - kk) * 1.4); k.m.material.opacity = Math.min(0.75, kk * 0.4); if (k.life <= 0) k.m.position.y = -60; }); }
+  // Seeschlange
+  { const a = t * 0.12; snakeSegs.forEach((m, i) => { const aa = a - i * 0.035, x = SNAKE.cx + Math.cos(aa) * 6 + Math.sin(t * 3 - i * 0.6) * 0.15 * Math.sin(aa), z = SNAKE.cz + Math.sin(aa) * 4 + Math.sin(t * 3 - i * 0.6) * 0.15 * Math.cos(aa); m.position.set(x, Math.max(uwY(x, z) + 0.5, -9) + Math.sin(aa * 2) * 0.3, z); });
+    if (nearUW(snakeSegs[0].position.x, snakeSegs[0].position.y, snakeSegs[0].position.z, 3)) logSpecies('seasnake'); }
+  // Rotfeuerfische schweben vor den Bommies
+  LIONS.forEach(l => { const x = l.b.x + Math.cos(t * 0.08 + l.ph) * 2.4, z = l.b.z + Math.sin(t * 0.08 + l.ph) * 2.0, y = l.b.h + 1.4 + Math.sin(t * 0.6 + l.ph) * 0.2; l.g.position.set(x, y, z); l.g.rotation.y = -t * 0.08 - l.ph; if (nearUW(x, y, z, 2.6)) logSpecies('lionfish'); });
+  NUDIS.forEach(n => { n.g.position.x = n.x + Math.sin(t * 0.05 + n.ph) * 0.3; n.g.rotation.y = t * 0.05 + n.ph; if (nearUW(n.x, n.y, n.z, 1.8)) logSpecies('nudibranch'); });
+  HORSES.forEach(h => { h.g.rotation.z = Math.sin(t * 0.8 + h.ph) * 0.15; h.g.position.y = h.y + Math.sin(t * 1.1 + h.ph) * 0.02; if (nearUW(h.x, h.y, h.z, 1.8)) logSpecies('seahorse'); });
+  { const a = t * 0.15, x = CUTTLE.x + Math.cos(a) * 2.5, z = CUTTLE.z + Math.sin(a) * 1.5; cuttleG.position.set(x, CUTTLE.y + Math.sin(t * 0.7) * 0.2, z); cuttleG.rotation.y = -a; const w = (Math.sin(t * 6) + 1) / 2; cuttleMat.emissive.setRGB(w * 0.25, w * 0.1, w * 0.3); cuttleFin.forEach((f, i) => { f.rotation.z = Math.sin(t * 8 + i * 3) * 0.3; }); if (nearUW(x, CUTTLE.y, z, 3)) logSpecies('cuttlefish'); }
+  // Zackenbarsch patrouilliert am Wrack
+  { const a = t * 0.1, x = WRECK.x + Math.cos(a) * 3.5, z = WRECK.z + Math.sin(a) * 2.5, y = WRECK.y + 1.6 + Math.sin(t * 0.4) * 0.3; grouper.position.set(x, y, z); grouper.rotation.y = -a; if (nearUW(x, y, z, 4)) logSpecies('grouper'); }
+  if (nearUW(WRECK.x, WRECK.y + 1, WRECK.z, 6)) { logSpecies('wreck'); if (!reefIntro) { reefIntro = true; toast('An old shipwreck! Something glitters in the cargo hold …'); } }
+  // Schatztruhe öffnet sich, wenn du nah heranschwimmst
+  { const cw = wreckWorld(), near = nearUW(cw.x, cw.y, cw.z, 1.8); chestLid.rotation.x = lerpA(chestLid.rotation.x, near ? -1.4 : -0.08, Math.min(1, dt * 2)); chestGlow.material.opacity = near ? 0.35 + Math.sin(t * 4) * 0.1 : 0.08 + Math.sin(t * 2) * 0.05;
+    if (near && !chestOpen) { chestOpen = true; SFX.clink(0.08); heartsAt(cw.x, cw.y + 0.6, cw.z, 3); toast('You opened the captain\'s treasure chest: gold coins and an old pocket watch! 🪙 (Better leave it for the fish.)'); } }
+  // Felsbogen
+  ARCH.glow.forEach((m, i) => { m.scale.setScalar(0.7 + Math.sin(t * 2 + i) * 0.4); });
+  if (nearUW(ARCH.x, ARCH.y + 1.2, ARCH.z, 1.8)) logSpecies('arch');
+  // Walhai
+  whaleT -= dt;
+  const run = 48;
+  if (whaleT < run && whaleT > 0) { const k = 1 - whaleT / run, th = Math.PI + 1.6 - k * 3.2, s = 1.75, x = ISL.x + Math.sin(th) * ISL.rx * s, z = ISL.z + Math.cos(th) * ISL.rz * s;
+    const y = Math.min(-4.5, uwY(x, z) + 3.5) + Math.sin(t * 0.3) * 0.4; whale.visible = true; whale.position.set(x, y, z);
+    const th2 = th - 0.02, nx = ISL.x + Math.sin(th2) * ISL.rx * s, nz = ISL.z + Math.cos(th2) * ISL.rz * s; whale.rotation.y = Math.atan2(nx - x, nz - z); wTail.rotation.y = Math.sin(t * 1.4) * 0.35;
+    if (nearUW(x, y, z, 10)) { if (!diveLog.includes('whaleshark')) toast('A WHALE SHARK! The biggest fish in the world, gently cruising past you. 🦈'); logSpecies('whaleshark'); } }
+  else { whale.visible = false; if (whaleT <= 0) whaleT = run + 70 + rnd() * 60; }
+}
+
+/* =====================================================================
+   NACHBARHÄUSER: In jedes NPC-Haus kann man hineingehen (Ort 'home').
+   Jedes Haus ist ein eigenes Zimmer mit Einrichtung passend zum Bewohner.
+   Wer gerade zuhause ist, steht/sitzt drinnen und ist ansprechbar,
+   nachts schlafen alle im Bett. Neue Häuser: defHome(...) unten.
+   ===================================================================== */
+const homeG = new THREE.Group(); homeG.visible = false; scene.add(homeG);
+const homeLamp = new THREE.PointLight('#ffd9a0', 0.7, 18, 1.6); homeLamp.position.set(0, 2.7, 0.5); homeG.add(homeLamp);
+const HOMES = {}, HOME_OF = {};
+let curHome = null, curHomeBuild = null;
+function H_cols(R, x, z, r) { HOMES[curHomeBuild].cols.push({x, z, r}); }
+function defHome(id, cfg) { HOMES[id] = Object.assign({id, built: false, cols: [], seats: [], acts: [], figs: {}, doorX: 0}, cfg); cfg.owners.forEach(n => { HOME_OF[n] = id; }); }
+function homeRoomsOff() { Object.values(HOMES).forEach(H => { if (H.g) H.g.visible = false; }); }
+const homeBounds = () => { const H = HOMES[curHome]; return {x0: -H.w / 2 + 0.1, x1: H.w / 2 - 0.1, z0: -H.d / 2 + 0.1, z1: H.d / 2 + 0.12}; }; // resolve() zieht den Radius selbst ab
+const homeCols = () => { const H = HOMES[curHome]; return H.cols.concat(Object.values(H.figs).filter(f => f.g.visible && !f.inBed).map(f => ({x: f.x, z: f.z, r: 0.4}))); };
+const ownersOf = H => H.owners.map(nm => NPCS.concat(HH_NPCS, RA_NPCS).find(n => n.name === nm)).filter(Boolean);
+
+/* ---------- Fensterblicke je Welt ---------- */
+const VIEW_CANVAS = {
+  out: canvasOnly(256, 128, (g, w, h) => { const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#8fc4ec'); sk.addColorStop(1, '#d8ecf6'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#9aa8b8'; g.beginPath(); g.moveTo(0, 90); [[40, 40], [80, 70], [130, 25], [180, 62], [220, 38], [256, 70]].forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(256, 128); g.lineTo(0, 128); g.fill();
+    g.fillStyle = '#ffffff'; [[130, 25], [40, 40], [220, 38]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 14, y + 12); g.lineTo(x, y); g.lineTo(x + 14, y + 12); g.fill(); });
+    g.fillStyle = '#5f9a4a'; g.fillRect(0, 100, w, 28); g.fillStyle = '#3f7a3a'; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(i * 30 + 8, 104); g.lineTo(i * 30 + 16, 80); g.lineTo(i * 30 + 24, 104); g.fill(); } }),
+  hh: canvasOnly(256, 128, (g, w, h) => { const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#a9bfd6'); sk.addColorStop(1, '#dfe6ee'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#6f7f8f'; g.fillRect(0, 84, w, 44); g.fillStyle = '#3f5a6a'; g.fillRect(0, 98, w, 30);
+    g.strokeStyle = '#d9652f'; g.lineWidth = 3; [[60, 40], [170, 30]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, 86); g.lineTo(x, y); g.lineTo(x + 40, y); g.moveTo(x, y + 12); g.lineTo(x - 14, y + 12); g.stroke(); });
+    ['#c0392b', '#2f5f9a', '#d9a52f', '#3f8f5a'].forEach((c, i) => { g.fillStyle = c; g.fillRect(20 + i * 52, 76, 40, 9); }); }),
+  ra: canvasOnly(256, 128, (g, w, h) => { const sk = g.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#7fd0f0'); sk.addColorStop(1, '#d6f4fb'); g.fillStyle = sk; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2fb6c9'; g.fillRect(0, 78, w, 50); g.fillStyle = '#7fe0e0'; g.fillRect(0, 78, w, 8);
+    g.fillStyle = '#3f7a4a'; [[60, 70, 18], [200, 66, 26]].forEach(([x, y, r]) => { g.beginPath(); g.ellipse(x, y + 8, r, r * 0.8, 0, Math.PI, 0); g.fill(); });
+    g.strokeStyle = '#6b4528'; g.lineWidth = 3; g.beginPath(); g.moveTo(24, 128); g.quadraticCurveTo(30, 60, 44, 30); g.stroke(); g.fillStyle = '#4f9a3a'; for (let a = 0; a < 6; a++) { g.beginPath(); g.ellipse(44 + Math.cos(a) * 14, 30 + Math.sin(a) * 6, 16, 4, a, 0, 7); g.fill(); } })
+};
+const VIEW_MAT = {}; Object.keys(VIEW_CANVAS).forEach(k => { VIEW_MAT[k] = new THREE.MeshBasicMaterial({map: texFrom(VIEW_CANVAS[k], 1, 1)}); });
+function wallArt(draw, w = 128, h = 96) { return new THREE.MeshBasicMaterial({map: texFrom(canvasOnly(w, h, draw), 1, 1)}); }
+
+/* ---------- Bausteine für Zimmer ---------- */
+function roomKit(H) {
+  const g = H.g, W = H.w, D = H.d, bz = -D / 2, R = {};
+  R.g = g;
+  R.box = (w, h, d, c, x, y, z, col = true, ry = 0) => { const m = add(box(w, h, d), c, x, y, z, g); if (ry) m.rotation.y = ry; if (col) { const a = Math.abs(Math.cos(ry)), b = Math.abs(Math.sin(ry)), ex = (w * a + d * b) / 2, ez = (w * b + d * a) / 2; H.cols.push({x0: x - ex, x1: x + ex, z0: z - ez, z1: z + ez}); } return m; };
+  R.cyl = (r1, r2, h, c, x, y, z, col = false) => { const m = add(cyl(r1, r2, h, 16), c, x, y, z, g); if (col) H.cols.push({x, z, r: Math.max(r1, r2) + 0.05}); return m; };
+  R.ball = (r, c, x, y, z) => add(sph(r, 12), c, x, y, z, g, false);
+  R.rug = (w, d, c, x, z, c2) => { R.box(w, 0.02, d, c, x, 0.012, z, false); if (c2) R.box(w - 0.3, 0.022, d - 0.3, c2, x, 0.014, z, false); };
+  R.seat = (x, z, yaw, y, out, msg, lie) => H.seats.push({x, z, yaw, y, out, msg, lie});
+  R.act = (x, z, r, label, run) => H.acts.push({x, z, r, label, run});
+  R.onWall = (mat, x, y, w, h, side = 'back') => { const p = add(new THREE.PlaneGeometry(w, h), mat, 0, y, 0, g, false); if (side === 'back') p.position.set(x, y, bz + 0.07); else if (side === 'left') { p.position.set(-W / 2 + 0.07, y, x); p.rotation.y = Math.PI / 2; } else { p.position.set(W / 2 - 0.07, y, x); p.rotation.y = -Math.PI / 2; } return p; };
+  R.frame = (x, y, w, h, draw, side = 'back') => { const fr = R.onWall(M('#5e3c22'), x, y, w + 0.12, h + 0.12, side); fr.position.add(side === 'back' ? new THREE.Vector3(0, 0, -0.01) : new THREE.Vector3(side === 'left' ? -0.01 : 0.01, 0, 0)); return R.onWall(wallArt(draw), x, y, w, h, side); };
+  R.window = (x, w = 1.6, h = 1.1, y = 1.55) => { R.onWall(M(H.trim || '#f2ece0'), x, y, w + 0.16, h + 0.16); R.onWall(VIEW_MAT[H.world] || VIEW_MAT.out, x, y, w, h).position.z += 0.005; R.box(w + 0.3, 0.06, 0.18, H.trim || '#f2ece0', x, y - h / 2 - 0.08, bz + 0.12, false); };
+  R.bed = (x, z, len, wid, c, pillow = '#f6f1e6', rot = 0) => {
+    const gb = new THREE.Group(); gb.position.set(x, 0, z); gb.rotation.y = rot; g.add(gb);
+    add(box(wid, 0.36, len), '#6b4528', 0, 0.18, 0, gb); add(box(wid - 0.08, 0.2, len - 0.1), '#f4efe4', 0, 0.46, 0, gb, false);
+    add(box(wid, 0.08, len * 0.62), c, 0, 0.58, len * 0.17, gb, false); add(box(wid * 0.7, 0.14, 0.4), pillow, 0, 0.62, -len / 2 + 0.32, gb, false);
+    add(box(wid + 0.1, 0.9, 0.1), '#5e3c22', 0, 0.45, -len / 2 - 0.02, gb);
+    const a = Math.abs(Math.cos(rot)), b = Math.abs(Math.sin(rot)); H.cols.push({x0: x - (wid * a + len * b) / 2, x1: x + (wid * a + len * b) / 2, z0: z - (wid * b + len * a) / 2, z1: z + (wid * b + len * a) / 2});
+    return gb;
+  };
+  R.table = (x, z, w, d, c = '#8a5a36', h = 0.76) => { R.box(w, 0.07, d, c, x, h, z); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => R.box(0.07, h, 0.07, c, x + sx * (w / 2 - 0.08), h / 2, z + sz * (d / 2 - 0.08), false)); };
+  R.chair = (x, z, yaw, c = '#7a4c2c', sit = true) => {
+    const gc = new THREE.Group(); gc.position.set(x, 0, z); gc.rotation.y = yaw; g.add(gc);
+    add(box(0.46, 0.06, 0.46), c, 0, 0.45, 0, gc); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => add(box(0.05, 0.45, 0.05), c, sx * 0.19, 0.22, sz * 0.19, gc, false));
+    add(box(0.46, 0.5, 0.05), c, 0, 0.72, -0.21, gc, false);
+    if (sit) R.seat(x, z, yaw, 0.32, {x: x + Math.sin(yaw) * 0.75, z: z + Math.cos(yaw) * 0.75}, 'Sitting down for a moment. Walk or press F to get up');
+    H.cols.push({x, z, r: 0.3});
+  };
+  R.sofa = (x, z, yaw, c, w = 2.0) => {
+    const gs = new THREE.Group(); gs.position.set(x, 0, z); gs.rotation.y = yaw; g.add(gs);
+    add(box(w, 0.42, 0.85), c, 0, 0.21, 0, gs); add(box(w, 0.55, 0.22), c, 0, 0.62, -0.33, gs); [-1, 1].forEach(sx => add(box(0.2, 0.3, 0.85), c, sx * (w / 2 - 0.1), 0.55, 0, gs));
+    [-0.45, 0.45].forEach(dx => add(box(0.55, 0.12, 0.55), '#f2e6d0', dx * w / 2, 0.46, 0.05, gs, false));
+    const a = Math.abs(Math.cos(yaw)), b = Math.abs(Math.sin(yaw)); H.cols.push({x0: x - (w * a + 0.85 * b) / 2, x1: x + (w * a + 0.85 * b) / 2, z0: z - (w * b + 0.85 * a) / 2, z1: z + (w * b + 0.85 * a) / 2});
+    R.seat(x + Math.sin(yaw) * 0.08, z + Math.cos(yaw) * 0.08, yaw, 0.3, {x: x + Math.sin(yaw) * 1.0, z: z + Math.cos(yaw) * 1.0}, 'Comfy! Walk or press F to get up');
+  };
+  R.shelf = (x, w = 1.6, h = 1.9, side = 'back', books = true, z = 0) => {
+    const px = side === 'back' ? x : side === 'left' ? -W / 2 + 0.2 : W / 2 - 0.2, pz = side === 'back' ? bz + 0.2 : z, ry = side === 'back' ? 0 : Math.PI / 2;
+    { const bk = side === 'back' ? -0.14 : side === 'left' ? -0.14 : 0.14; const back = add(box(w, h, 0.05), '#6b4022', px + (ry ? bk : 0), h / 2, pz + (ry ? 0 : -0.14), g, false); back.rotation.y = ry;
+      [-1, 1].forEach(e => { const sd = add(box(0.05, h, 0.34), '#7a4c2c', px + (ry ? 0 : e * w / 2), h / 2, pz + (ry ? e * w / 2 : 0), g); sd.rotation.y = ry; });
+      const a = Math.abs(Math.cos(ry)), b = Math.abs(Math.sin(ry)); H.cols.push({x0: px - (w * a + 0.34 * b) / 2, x1: px + (w * a + 0.34 * b) / 2, z0: pz - (w * b + 0.34 * a) / 2, z1: pz + (w * b + 0.34 * a) / 2}); }
+    for (let i = 1; i < 4; i++) { const sy = h * i / 4; R.box(w - 0.1, 0.04, 0.32, '#9a6a44', px, sy, pz, false, ry);
+      if (books) for (let k = 0; k < Math.floor(w / 0.12) - 2; k++) { if ((k * 7 + i) % 5 === 0) continue; const bh = 0.2 + ((k * 13 + i) % 4) * 0.04, off = -w / 2 + 0.15 + k * 0.12;
+        const bk = add(box(0.09, bh, 0.24), ['#c0392b', '#2f5f9a', '#3f8f5a', '#d9a52f', '#8a63c9', '#e8e0d0'][(k + i) % 6], px + (ry ? 0 : off), sy + 0.02 + bh / 2, pz + (ry ? off : 0), g, false); bk.rotation.y = ry; } }
+  };
+  R.plant = (x, z, s = 1, c = '#3f8f5a') => { R.cyl(0.18 * s, 0.14 * s, 0.32 * s, '#b5602f', x, 0.16 * s, z, true); [0, 1.3, 2.6, 3.9, 5.2].forEach((a, i) => { const l = add(sph(1, 8), c, x + Math.cos(a) * 0.12 * s, 0.5 * s + (i % 2) * 0.15 * s, z + Math.sin(a) * 0.12 * s, g, false); l.scale.set(0.12 * s, 0.28 * s, 0.07 * s); l.rotation.set(Math.sin(a) * 0.6, a, Math.cos(a) * 0.6); }); };
+  R.lamp = (x, z, c = '#f2e6d0') => { R.cyl(0.04, 0.04, 1.5, '#3a3a3a', x, 0.75, z, true); add(new THREE.ConeGeometry(0.26, 0.3, 14, 1, true), c, x, 1.55, z, g, false); add(sph(0.08, 8), new THREE.MeshBasicMaterial({color: '#ffe9b0'}), x, 1.48, z, g, false); };
+  R.kitchen = (x, w = 2.6, wood = '#e8e0d0', top = '#8a6a4a') => {
+    R.box(w, 0.88, 0.6, wood, x, 0.44, bz + 0.32); R.box(w + 0.04, 0.05, 0.64, top, x, 0.9, bz + 0.32, false);
+    R.box(0.55, 0.02, 0.4, '#2a2a2a', x - w / 4, 0.935, bz + 0.32, false); [-0.12, 0.12].forEach(dx => R.cyl(0.08, 0.08, 0.01, '#5a5a5a', x - w / 4 + dx, 0.95, bz + 0.3));
+    R.box(0.45, 0.04, 0.35, '#c9d2da', x + w / 4, 0.93, bz + 0.32, false); R.cyl(0.015, 0.015, 0.3, '#c9d2da', x + w / 4, 1.07, bz + 0.12);
+    R.box(w, 0.6, 0.35, wood, x, 1.85, bz + 0.2, false);
+    R.cyl(0.12, 0.1, 0.12, '#c0392b', x - w / 4, 1.01, bz + 0.32); // Topf
+  };
+  R.stove = (x, z) => { R.box(0.7, 0.8, 0.6, '#2a2a2e', x, 0.4, z); R.cyl(0.08, 0.08, 2.2, '#2a2a2e', x, 1.9, z - 0.1); const f = add(box(0.36, 0.26, 0.02), new THREE.MeshBasicMaterial({color: '#ff9a3a'}), x, 0.38, z + 0.31, g, false); H.glow = H.glow || []; H.glow.push(f); };
+  R.text = (txt, x, y, w = 1.4, h = 0.36, bg = '#f2e6d0', fg = '#5e3c22', side = 'back') => R.onWall(sign(txt, 512, Math.round(512 * h / w), bg, fg, Math.min(Math.round(512 * h / w * 0.6), Math.floor(820 / txt.length))), x, y, w, h, side);
+  return R;
+}
+function buildRoom(H) {
+  curHomeBuild = H.id;
+  H.g = new THREE.Group(); homeG.add(H.g); H.cols = []; H.seats = []; H.acts = [];
+  const g = H.g, W = H.w, D = H.d, R = roomKit(H), wallH = 2.7;
+  // Boden, Wände (vorne niedrig, damit man hineinschaut), Fußleisten
+  const fl = add(new THREE.PlaneGeometry(W, D), H.floorTex ? texMat(H.floorTex) : M(H.floor || '#b88a5a'), 0, 0, 0, g, false); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true;
+  if (H.planks !== false) for (let i = 1; i < W / 0.32; i++) add(box(0.012, 0.004, D), H.plankLine || '#9a6e44', -W / 2 + i * 0.32, 0.003, 0, g, false);
+  add(box(W, wallH, 0.14), H.wall || '#efe6d6', 0, wallH / 2, -D / 2 - 0.07, g);
+  [-1, 1].forEach(sx => add(box(0.14, wallH, D + 0.14), H.wall2 || H.wall || '#efe6d6', sx * (W / 2 + 0.07), wallH / 2, 0, g));
+  const dx = H.doorX || 0;
+  [[-W / 2, dx - 0.6], [dx + 0.6, W / 2]].forEach(([a, b]) => { if (b - a > 0.05) add(box(b - a, 0.35, 0.14), H.wall || '#efe6d6', (a + b) / 2, 0.175, D / 2 + 0.07, g); });
+  add(box(0.12, 0.5, 0.16), H.trim || '#f2ece0', dx - 0.62, 0.25, D / 2 + 0.07, g, false); add(box(0.12, 0.5, 0.16), H.trim || '#f2ece0', dx + 0.62, 0.25, D / 2 + 0.07, g, false);
+  add(box(1.0, 0.02, 0.55), '#8a5a36', dx, 0.012, D / 2 - 0.35, g, false);
+  add(box(W, 0.1, 0.03), H.trim || '#d9cdb8', 0, 0.05, -D / 2 + 0.01, g, false);
+  // oben eine Balkenkante, damit der Raum gefasst wirkt
+  add(box(W + 0.28, 0.16, 0.2), H.beam || '#6b4528', 0, wallH + 0.08, -D / 2 - 0.07, g, false);
+  [-1, 1].forEach(sx => add(box(0.2, 0.16, D + 0.28), H.beam || '#6b4528', sx * (W / 2 + 0.07), wallH + 0.08, 0, g, false));
+  H.furnish(R, H);
+  H.built = true; g.visible = false; curHomeBuild = null;
+}
+
+/* ---------- Bewohner im Haus ---------- */
+function homeFig(H, n) {
+  if (H.figs[n.name]) return H.figs[n.name];
+  const c = buildChar(n.look), gg = new THREE.Group(); gg.add(c.root); H.g.add(gg);
+  if (n.name === 'Fiete') gg.scale.setScalar(0.72);
+  const f = {n, ch: c, g: gg, x: 0, z: 0, yaw: 0, anim: 'stand', ph: Math.random() * 6};
+  H.figs[n.name] = f; return f;
+}
+function placeFigs(H) {
+  const night = env.el < -6;
+  ownersOf(H).forEach(n => {
+    const f = homeFig(H, n), home = n.inside;
+    f.g.visible = !!home;
+    const sp = (night && H.night && H.night[n.name]) || (H.spots && H.spots[n.name]) || {x: 0, z: 0, yaw: 0, anim: 'stand'};
+    Object.assign(f, {x: sp.x, z: sp.z, yaw: sp.yaw, anim: sp.anim || 'stand', y: sp.y || 0, inBed: sp.anim === 'sleep'});
+  });
+}
+function poseFig(f, dt) {
+  const r = f.ch, a = f.anim; f.ph += dt;
+  r.rig.rotation.set(0, 0, 0); r.rig.position.set(0, Math.sin(f.ph * 2) * 0.01, 0); r.head.rotation.set(0, 0, 0);
+  r.armL.rotation.set(0, 0, 0.08); r.armR.rotation.set(0, 0, -0.08); r.legL.rotation.set(0, 0, 0); r.legR.rotation.set(0, 0, 0);
+  let y = f.y || 0, rx = 0;
+  if (a === 'sit' || a === 'knit' || a === 'sitread') { r.legL.rotation.x = r.legR.rotation.x = -1.45; r.armL.rotation.x = r.armR.rotation.x = -0.5; y += 0.2 + (f.y ? 0 : 0.12); }
+  if (a === 'knit') { r.armL.rotation.set(-0.9, 0, 0.5); r.armR.rotation.set(-0.9 + Math.sin(f.ph * 9) * 0.12, 0, -0.5); r.head.rotation.x = 0.25; }
+  if (a === 'sitread' || a === 'read') { r.armL.rotation.set(-1.1, 0, 0.15); r.armR.rotation.set(-1.1, 0, -0.15); r.head.rotation.x = 0.22; }
+  if (a === 'cook') { r.armR.rotation.set(-1.0, 0, -0.3 + Math.sin(f.ph * 5) * 0.25); r.armL.rotation.set(-0.7, 0, 0.2); r.head.rotation.x = 0.25; }
+  if (a === 'lift') { const k = (Math.sin(f.ph * 2.6) + 1) / 2; r.armL.rotation.set(-0.2 - k * 2.3, 0, 0.15); r.armR.rotation.set(-0.2 - k * 2.3, 0, -0.15); }
+  if (a === 'squat') { const k = (Math.sin(f.ph * 2.2) + 1) / 2; r.legL.rotation.x = r.legR.rotation.x = -k * 1.2; r.rig.position.y = -k * 0.28; r.rig.rotation.x = k * 0.35; r.armL.rotation.x = r.armR.rotation.x = -1.4; }
+  if (a === 'kneel') { r.legL.rotation.x = r.legR.rotation.x = -1.6; y -= 0.18; r.rig.rotation.x = 0.3; r.armL.rotation.x = r.armR.rotation.x = -0.9 + Math.sin(f.ph * 3) * 0.2; r.head.rotation.x = 0.3; }
+  if (a === 'wipe') { r.armR.rotation.set(-1.2, Math.sin(f.ph * 4) * 0.5, -0.2); }
+  if (a === 'guitar') { r.legL.rotation.x = r.legR.rotation.x = -1.45; y += 0.32; r.armR.rotation.set(-0.7 + Math.sin(f.ph * 14) * 0.22, 0, -0.25); r.armL.rotation.set(-1.15, 0, 0.95); }
+  if (a === 'sleep') { rx = -Math.PI / 2; y += 0.72; r.eyes.forEach(e => { e.scale.y = 0.12; }); } else r.eyes.forEach(e => { e.scale.y = Math.sin(f.ph * 0.7) > 0.985 ? 0.15 : 1; });
+  if (a === 'stand') r.head.rotation.y = Math.sin(f.ph * 0.5) * 0.3;
+  const dP = Math.hypot(P.x - f.x, P.z - f.z);
+  if (a !== 'sleep' && dP < 2.6 && a !== 'lift' && a !== 'squat') r.head.rotation.y = Math.max(-0.9, Math.min(0.9, Math.atan2(P.x - f.x, P.z - f.z) - f.yaw));
+  f.g.position.set(f.x, y, f.z); f.g.rotation.set(rx, f.yaw, 0, 'YXZ');
+}
+function nearFig() { const H = HOMES[curHome]; if (!H) return null; let best = null, bd = 2.3; Object.values(H.figs).forEach(f => { if (!f.g.visible) return; const d = Math.hypot(P.x - f.x, P.z - f.z); if (d < bd) { bd = d; best = f; } }); return best; }
+function homeTalk(f) {
+  const n = f.n, H = HOMES[curHome];
+  if (f.anim === 'sleep') { say(n.name, 'Zzz … zzz … (' + n.name + ' is fast asleep. Better tiptoe out.)', n.voice); bubbleNpc = {x: f.x, z: f.z, g: f.g, inside: false}; return; }
+  n.talks++;
+  const pool = ((H.talk && H.talk[n.name]) || []).concat(n.general());
+  let line = n.talks === 1 ? `Oh, hello! Welcome to my place. ${n.intro}` : pool[Math.floor(Math.random() * pool.length)];
+  if (line === n.lastLine) line = pool[(pool.indexOf(line) + 1) % pool.length];
+  n.lastLine = line; say(n.name, line, n.voice); bubbleNpc = {x: f.x, z: f.z, g: {position: {y: f.g.position.y - 0.3}}, inside: false};
+}
+function enterHome(id) {
+  const H = HOMES[id]; if (!H || transition) return;
+  if (!H.built) buildRoom(H);
+  const own = ownersOf(H)[0];
+  H.exit = H.exitAt ? H.exitAt() : {x: own.hut.door.x, z: own.hut.door.z + 1.0};
+  homeRoomsOff(); curHome = id; H.g.visible = true; placeFigs(H);
+  goPlace('home', null, H.card || null);
+}
+function leaveHome() { const H = HOMES[curHome]; goPlace(H.world, H.exit, H.cardOut || null); }
+function updateHome(dt) {
+  const H = HOMES[curHome]; if (!H) return;
+  Object.values(H.figs).forEach(f => { if (f.g.visible) poseFig(f, dt); });
+  (H.glow || []).forEach((m, i) => { m.material.color.setHSL(0.07, 1, 0.55 + Math.sin(t * 9 + i) * 0.06); });
+  homeLamp.intensity = 0.35 + 0.8 * (1 - smooth(0.15, 0.7, env.day));
+  if (H.update) H.update(dt, H);
+  if (!transition && !seat && P.z > H.d / 2 - 0.5 && Math.abs(P.x - (H.doorX || 0)) < 0.75) leaveHome();
+}
+XACT.hometalk = { where: 'home', label: () => { const f = nearFig(); return f ? (f.anim === 'sleep' ? `whisper to ${f.n.name}` : `talk to ${f.n.name}`) : 'talk'; }, test: () => !!nearFig(), run() { homeTalk(nearFig()); } };
+const nearHomeAct = () => { const H = HOMES[curHome]; if (!H) return null; let best = null, bd = 9; H.acts.forEach(a => { const d = Math.hypot(P.x - a.x, P.z - a.z); if (d < a.r && d < bd) { bd = d; best = a; } }); return best; };
+XACT.homeact = { where: 'home', label: () => { const a = nearHomeAct(); return a ? (typeof a.label === 'function' ? a.label() : a.label) : ''; }, test: () => !held && !!nearHomeAct(), run() { nearHomeAct().run(); } };
+const nearHomeSeat = () => { const H = HOMES[curHome]; if (!H) return -1; let bi = -1, bd = 1.0; H.seats.forEach((s, i) => { const d = Math.hypot(P.x - s.out.x, P.z - s.out.z), d2 = Math.hypot(P.x - s.x, P.z - s.z); if (Math.min(d, d2) < bd) { bd = Math.min(d, d2); bi = i; } }); return bi; };
+XACT.homeseat = { where: 'home', label: () => { const H = HOMES[curHome], s = H && H.seats[nearHomeSeat()]; return s && s.lie ? 'lie down' : 'sit down'; }, test: () => !held && nearHomeSeat() >= 0, run() {
+  const H = HOMES[curHome], i = nearHomeSeat(), s = H.seats[i], k = 'home_' + H.id + '_' + i;
+  SEATS[k] = {x: s.x, z: s.z, yaw: s.yaw, y: s.y, gy: 0, floor: 0, standY: 0, lie: !!s.lie, out: s.out, msg: s.msg}; sitDown(k); } };
+function drawHomePlan(g, w, h) {
+  const H = HOMES[curHome]; g.fillStyle = '#f4efe4'; g.fillRect(0, 0, w, h); if (!H) return;
+  const sc = Math.min((w - 40) / H.w, (h - 90) / H.d), ox = w / 2, oz = h / 2 + 20;
+  g.fillStyle = '#e2d2b4'; g.fillRect(ox - H.w / 2 * sc, oz - H.d / 2 * sc, H.w * sc, H.d * sc); g.strokeStyle = '#5e3c22'; g.lineWidth = 3; g.strokeRect(ox - H.w / 2 * sc, oz - H.d / 2 * sc, H.w * sc, H.d * sc);
+  g.fillStyle = '#c9b48a'; H.cols.forEach(c => { if (c.r) { g.beginPath(); g.arc(ox + c.x * sc, oz + c.z * sc, c.r * sc, 0, 7); g.fill(); } else g.fillRect(ox + c.x0 * sc, oz + c.z0 * sc, (c.x1 - c.x0) * sc, (c.z1 - c.z0) * sc); });
+  g.fillStyle = '#3f8f5a'; g.fillRect(ox + ((H.doorX || 0) - 0.55) * sc, oz + H.d / 2 * sc - 3, 1.1 * sc, 6);
+  Object.values(H.figs).forEach(f => { if (!f.g.visible) return; g.fillStyle = NPC_COL[f.n.name] || '#888'; g.beginPath(); g.arc(ox + f.x * sc, oz + f.z * sc, 7, 0, 7); g.fill(); });
+  g.fillStyle = '#e2453a'; g.beginPath(); g.arc(ox + P.x * sc, oz + P.z * sc, 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#5e3c22'; g.font = '800 22px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText(H.title, w / 2, 34);
+  g.font = '600 15px Nunito, sans-serif'; g.fillText('The green line is the door', w / 2, h - 18);
+}
+const mugAt = (R, x, y, z, c = '#f2e6d0') => { R.cyl(0.05, 0.045, 0.1, c, x, y + 0.05, z); };
+const yum = (txt, hearts = true) => { if (hearts) heartsAt(P.x, py + 2.0, P.z, 2); toast(txt); };
+
+/* ======================= DIE HÄUSER ======================= */
+// --- Berg ---
+defHome('toni', {title: 'Toni\'s hut', world: 'out', owners: ['Toni'], w: 9, d: 7, wall: '#e9dcc4', floor: '#a8784a', beam: '#5e3c22',
+  hello: () => NPCS.find(n => n.name === 'Toni').inside ? 'Toni\'s cosy hut. It smells of firewood and fresh herbs.' : 'Toni is outside, but up here nobody locks the door.',
+  spots: {Toni: {x: 2.6, z: 0.4, yaw: -Math.PI / 2, anim: 'sitread'}}, night: {Toni: {x: -3.0, z: -1.5, yaw: 0, anim: 'sleep'}},
+  talk: {Toni: ['Make yourself at home! Tea is on the stove.', 'Every log in that pile I chopped myself.', 'The herbs on the windowsill are from my garden.', 'I write letters to my sister in Vienna every week. By hand!']},
+  furnish(R) {
+    R.window(-1.6); R.window(1.8);
+    R.bed(-3.0, -1.5, 2.1, 1.2, '#2f5f9a'); R.box(0.5, 0.5, 0.45, '#6b4528', -1.95, 0.25, -2.6); mugAt(R, -1.95, 0.5, -2.6);
+    R.stove(3.6, -2.7); R.box(1.2, 0.9, 0.5, '#6b4528', 3.6, 0.45, -1.4, true); for (let i = 0; i < 9; i++) R.cyl(0.08, 0.08, 0.48, '#8a5a36', 3.25 + (i % 3) * 0.32, 0.98 + Math.floor(i / 3) * 0.15, -1.4).rotation.x = Math.PI / 2;
+    R.rug(2.6, 1.8, '#a5442a', 1.6, 0.6, '#d9a52f'); R.chair(2.6, 0.4, -Math.PI / 2, '#7a4c2c'); R.table(1.4, 0.4, 1.0, 0.8); mugAt(R, 1.3, 0.8, 0.3); R.box(0.3, 0.02, 0.22, '#f2ece0', 1.55, 0.8, 0.5, false);
+    R.shelf(-0.2, 1.4); [-2.2, -1.4].forEach((x, i) => R.plant(x, 2.6, 0.8, i ? '#5f9a4a' : '#3f8f5a'));
+    for (let i = 0; i < 5; i++) R.cyl(0.06, 0.05, 0.12, '#b5602f', -2.2 + i * 0.25, 1.08, -3.33); // Kräutertöpfe
+    R.frame(-3.4, 1.7, 0.6, 0.45, (g, w, h) => { g.fillStyle = '#8fc4ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#7a8a9a'; g.beginPath(); g.moveTo(0, h); g.lineTo(w * 0.5, h * 0.2); g.lineTo(w, h); g.fill(); }, 'left');
+    R.table(-2.4, 1.6, 1.1, 0.6, '#8a5a36'); R.chair(-2.4, 2.2, Math.PI, '#7a4c2c'); for (let i = 0; i < 4; i++) R.box(0.2, 0.01, 0.14, '#f6f1e6', -2.7 + i * 0.2, 0.8, 1.5 + (i % 2) * 0.05, false);
+    R.act(3.6, -1.9, 1.3, 'warm your hands at the stove', () => yum('Ahh, toasty! The stove crackles happily.'));
+    R.act(-2.4, 1.0, 1.1, 'read Toni\'s letters', () => toast('"Dear Lisi, the cows send greetings and the new neighbour seems lovely …" Oh! That\'s about you.'));
+  }});
+defHome('sarah', {title: 'Sarah\'s hut', world: 'out', owners: ['Sarah'], w: 9, d: 7, wall: '#f3ece4', floor: '#c49a6c', beam: '#6b4f8a', trim: '#f8f4ee',
+  hello: () => NPCS.find(n => n.name === 'Sarah').inside ? 'Sarah\'s hut: paintings everywhere and a basket of fresh eggs.' : 'Sarah is out with her chickens, but come on in.',
+  spots: {Sarah: {x: -2.4, z: 0.95, yaw: Math.PI, anim: 'wipe'}}, night: {Sarah: {x: 3.0, z: -1.6, yaw: 0, anim: 'sleep'}},
+  talk: {Sarah: ['Gisela laid two eggs today. She is my star chicken.', 'I paint every morning, before the chickens wake up.', 'Want an egg? I have way too many.', 'This painting? That is the view from your hut!']},
+  furnish(R) {
+    R.window(-2.6); R.window(3.0, 1.2);
+    R.bed(3.0, -1.6, 2.1, 1.3, '#8a63c9', '#fff4fa');
+    const ez = new THREE.Group(); ez.position.set(-2.4, 0, 0.0); R.g.add(ez); [-0.3, 0.3].forEach(dx => link([dx, 0, 0.2], [dx * 0.3, 1.9, 0], 0.03, '#8a5a36', ez)); link([0, 0, -0.35], [0, 1.8, 0], 0.03, '#8a5a36', ez);
+    add(new THREE.PlaneGeometry(0.9, 0.7), wallArt((g, w, h) => { const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#b38fd9'); s.addColorStop(0.6, '#f2b8a0'); g.fillStyle = s; g.fillRect(0, 0, w, h); g.fillStyle = '#5a6a8a'; g.beginPath(); g.moveTo(0, h); g.lineTo(w * 0.35, h * 0.35); g.lineTo(w * 0.6, h * 0.6); g.lineTo(w * 0.8, h * 0.3); g.lineTo(w, h); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w * 0.3, h * 0.42); g.lineTo(w * 0.35, h * 0.35); g.lineTo(w * 0.4, h * 0.42); g.fill(); }), -2.4, 1.3, 0.12, ez, false);
+    ez.children[ez.children.length - 1].position.set(0, 1.3, 0.12); ez.rotation.y = 0.15; H_cols(R, -2.4, 0.0, 0.45);
+    R.rug(2.2, 1.4, '#b38fd9', 1.2, 1.6); R.box(1.9, 0.02, 0.6, '#3f8f6a', 1.2, 0.02, 1.6, false); // Yogamatte
+    R.frame(-1.4, 1.7, 0.8, 0.55, (g, w, h) => { g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#b5532a'; g.beginPath(); g.ellipse(w / 2, h * 0.6, 26, 20, 0, 0, 7); g.fill(); g.fillStyle = '#e2453a'; g.beginPath(); g.moveTo(w / 2 + 10, h * 0.3); g.lineTo(w / 2 + 16, h * 0.42); g.lineTo(w / 2 + 6, h * 0.42); g.fill(); g.fillStyle = '#d9a52f'; g.beginPath(); g.moveTo(w / 2 + 26, h * 0.55); g.lineTo(w / 2 + 34, h * 0.6); g.lineTo(w / 2 + 26, h * 0.64); g.fill(); }, 'left');
+    R.frame(1.4, 1.6, 0.6, 0.6, (g, w, h) => { g.fillStyle = '#e8f4f0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 7; i++) { g.fillStyle = ['#e2453a', '#d9a52f', '#8a63c9', '#3f8f5a'][i % 4]; g.beginPath(); g.arc(20 + i * 14, 50 + Math.sin(i) * 20, 9, 0, 7); g.fill(); } }, 'left');
+    R.kitchen(0.2, 2.0); R.table(-0.4, 0.6, 1.0, 0.7);
+    const bk = R.cyl(0.22, 0.16, 0.18, '#c9a66a', -0.4, 0.87, 0.6); for (let i = 0; i < 5; i++) R.ball(0.055, i % 2 ? '#f6e7d4' : '#e8c9a8', -0.5 + (i % 3) * 0.09, 0.98, 0.55 + Math.floor(i / 3) * 0.1).scale.y = 1.3;
+    R.chair(-0.4, 1.15, Math.PI); R.plant(3.8, 2.6, 0.9); R.plant(-3.9, -2.6, 1.1, '#5f9a4a');
+    R.act(-0.4, 0.6, 1.2, 'take a fresh egg from the basket', () => yum('A warm brown egg. Sarah writes the date on every one.'));
+    R.act(-2.4, 0.9, 1.2, 'admire Sarah\'s painting', () => toast('A purple sunset over the summit. Signed: Sarah ♥'));
+    R.act(1.2, 1.6, 1.0, 'do a sun salutation', () => { action = {type: 'custom', t: 0, custom(dt, A) { const k = Math.sin(Math.min(1, A.t / 2) * Math.PI); ch.armL.rotation.set(0, 0, 2.8 * k); ch.armR.rotation.set(0, 0, -2.8 * k); if (A.t > 2.1) { action = null; yum('Namaste. You feel very bendy.'); } }}; });
+  }});
+defHome('jonas', {title: 'Jonas\' hut', world: 'out', owners: ['Jonas'], w: 9, d: 7, wall: '#e6dccb', floor: '#9a6a44', beam: '#4a3020',
+  hello: () => NPCS.find(n => n.name === 'Jonas').inside ? 'Jonas\' place: a guitar, a dog bed and a fridge full of sausages.' : 'Jonas is out, probably grilling. The door is open.',
+  spots: {Jonas: {x: 1.6, z: -0.25, yaw: 0, anim: 'guitar', y: 0}}, night: {Jonas: {x: -3.0, z: -1.5, yaw: 0, anim: 'sleep'}},
+  talk: {Jonas: ['I am writing a song about the mountains. It has three chords. All of them.', 'Biscuit sleeps in that basket. Mostly on my bed though.', 'Grill sauce recipe? Top secret!', 'Those running shoes have done 2000 km.']},
+  furnish(R) {
+    R.window(-1.4); R.window(2.4, 1.2);
+    R.bed(-3.0, -1.5, 2.1, 1.3, '#d9a52f'); R.sofa(1.6, -0.3, 0, '#6a7a5a', 2.0);
+    R.rug(2.6, 1.7, '#3f5a6a', 1.6, 1.2); R.table(1.6, 1.5, 1.0, 0.6, '#5e3c22', 0.42); R.cyl(0.04, 0.03, 0.22, '#3f8f5a', 1.4, 0.54, 1.5); R.cyl(0.04, 0.03, 0.22, '#7a3a1a', 1.7, 0.54, 1.5);
+    const gst = new THREE.Group(); gst.position.set(3.7, 0, 0.6); gst.rotation.set(0, -0.6, 0.15); R.g.add(gst); add(sph(1, 14), '#b5713a', 0, 0.45, 0, gst).scale.set(0.2, 0.22, 0.07); add(sph(1, 14), '#b5713a', 0, 0.68, 0, gst).scale.set(0.15, 0.15, 0.07); add(box(0.06, 0.5, 0.03), '#3a2414', 0, 1.0, 0.02, gst);
+    R.box(0.5, 0.55, 0.4, '#1e1e22', 3.7, 0.28, -0.4); R.box(0.4, 0.3, 0.02, '#3a3a3a', 3.7, 0.33, -0.19, false); // Verstärker
+    R.cyl(0.42, 0.42, 0.16, '#a5442a', -2.9, 0.08, 1.4, true); R.ball(0.12, '#f2e6d0', -2.75, 0.2, 1.35).scale.set(1.6, 0.6, 0.6); // Hundekorb mit Knochen
+    R.box(0.7, 1.8, 0.6, '#e8e8ea', 3.8, 0.9, -2.9); R.box(0.02, 0.5, 0.02, '#888', 3.47, 1.2, -2.58, false);
+    [0.0, 0.8].forEach((px, i) => R.frame(px, 1.75, 0.5, 0.7, (g, w, h) => { g.fillStyle = i ? '#1e2a4a' : '#7a1f3d'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2e6d0'; g.font = '800 18px sans-serif'; g.textAlign = 'center'; g.fillText(i ? 'ROCK' : 'GRILL', w / 2, h / 2); g.fillText(i ? 'ON' : 'KING', w / 2, h / 2 + 22); }));
+    R.box(0.32, 0.12, 0.2, '#e2453a', -1.2, 0.06, 2.6, false); R.box(0.32, 0.12, 0.2, '#e2453a', -0.85, 0.06, 2.65, false);
+    R.act(3.7, 0.9, 1.2, 'strum Jonas\' guitar', () => { try { [0, 0.12, 0.24].forEach((d, i) => formant('triangle', [196, 247, 294][i], actx.currentTime + d, 1.2, 0.06, 1200, 1, 196, 196)); } catch (e) {} toast('Strum! G major. Jonas: "A natural!"'); });
+    R.act(3.8, -2.3, 1.2, 'peek into the fridge', () => toast('Sausages, sausages, grill cheese, a lonely lettuce and 14 kinds of sauce.'));
+  }});
+defHome('hanno', {title: 'Hanno and Fiete\'s farmhouse', world: 'out', owners: ['Hanno', 'Fiete'], w: 10, d: 7, wall: '#f2e8d6', floor: '#9a6a44', beam: '#5e3c22', trim: '#b8452a',
+  hello: () => { const o = ownersOf(HOMES.hanno).filter(n => n.inside).map(n => n.name); return o.length ? `The farmhouse. ${o.join(' and ')} ${o.length > 1 ? 'are' : 'is'} home.` : 'The farmhouse. Hanno and Fiete are out with the pigs.'; },
+  spots: {Hanno: {x: -1.6, z: -0.6, yaw: Math.PI / 2, anim: 'sit'}, Fiete: {x: 2.6, z: 1.2, yaw: -0.6, anim: 'kneel'}}, night: {Hanno: {x: -3.6, z: -1.3, yaw: 0, anim: 'sleep'}, Fiete: {x: 3.9, z: -1.7, yaw: 0, anim: 'sleep'}},
+  talk: {Hanno: ['Coffee? The Kachelofen keeps the whole house warm.', 'Fiete drew all of those pig pictures.', 'Those rosettes? Frieda won Best Sow three years running!'], Fiete: ['Look, my tractor can pull TWO pigs!', 'I drew Lotti. She is the spotty one.', 'Papa snores louder than the pigs.']},
+  furnish(R) {
+    R.window(-2.6); R.window(1.4, 1.3);
+    R.bed(-3.6, -1.3, 2.2, 1.4, '#b8452a'); R.bed(3.9, -1.7, 1.6, 0.95, '#3f8f5a', '#fff');
+    R.box(1.3, 1.6, 1.0, '#3f7f8a', -0.6, 0.8, -2.85); for (let i = 0; i < 4; i++) R.box(1.32, 0.04, 1.02, '#2f6a74', -0.6, 0.3 + i * 0.4, -2.85, false); // Kachelofen
+    R.table(-0.6, -0.6, 1.6, 0.9, '#8a5a36'); R.chair(-1.6, -0.6, Math.PI / 2); R.chair(0.4, -0.6, -Math.PI / 2); mugAt(R, -1.0, 0.8, -0.6); R.cyl(0.18, 0.18, 0.04, '#d9a52f', -0.4, 0.82, -0.5);
+    R.rug(2.0, 1.6, '#3f8f5a', 2.6, 1.3, '#a5d8a0'); const tr = new THREE.Group(); tr.position.set(2.9, 0, 1.5); tr.rotation.y = 0.5; R.g.add(tr); add(box(0.3, 0.14, 0.18), '#e2453a', 0, 0.12, 0, tr); add(box(0.12, 0.12, 0.14), '#e2453a', -0.06, 0.24, 0, tr); [[0.1, 0.08], [-0.1, 0.1]].forEach(([x, r]) => [-1, 1].forEach(s => { const w = add(cyl(r, r, 0.04, 12), '#2a2a2a', x, r, s * 0.1, tr, false); w.rotation.x = Math.PI / 2; }));
+    for (let i = 0; i < 3; i++) { const pg = new THREE.Group(); pg.position.set(2.2 + i * 0.25, 0, 1.1 + (i % 2) * 0.2); R.g.add(pg); add(sph(1, 10), '#f6b8c0', 0, 0.08, 0, pg).scale.set(0.07, 0.06, 0.1); }
+    [2.5, 3.4, 4.3].forEach((x, i) => R.frame(x, 1.85, 0.42, 0.32, (g, w, h) => { g.fillStyle = '#fffbe8'; g.fillRect(0, 0, w, h); g.fillStyle = '#f6a0b0'; g.beginPath(); g.ellipse(w / 2, h / 2 + 6, 30, 20, 0, 0, 7); g.fill(); g.fillStyle = '#e88a9a'; g.beginPath(); g.arc(w / 2 + 28, h / 2 + 2, 9, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(w / 2 + 18, h / 2 - 4, 2.5, 0, 7); g.fill(); if (i === 1) { g.fillStyle = '#222'; g.beginPath(); g.arc(w / 2 - 6, h / 2 + 2, 7, 0, 7); g.fill(); } }));
+    [0, 1, 2].forEach(i => R.onWall(M(['#2f5f9a', '#c0392b', '#d9a52f'][i]), -4.95, 1.6 + i * 0.0, 0.2, 0.28, 'left').position.z = -0.6 + i * 0.35);
+    R.box(0.6, 0.35, 0.3, '#3a5a3a', 4.6, 0.175, 2.7, false); R.box(0.6, 0.35, 0.3, '#3a5a3a', 4.0, 0.175, 2.7, false); // Gummistiefel
+    R.act(2.6, 1.6, 1.1, 'play tractor with Fiete', () => toast('Brrrrm! The tractor pulls three wooden piglets around the rug. Fiete approves.'));
+    R.act(-4.3, -0.3, 1.2, 'look at the prize rosettes', () => toast('Best Sow 2023, 2024, 2025: Frieda. Best Piglet Name: "Bömmel" (Fiete).'));
+  }});
+// --- Hamburg ---
+defHome('hein', {title: 'Hein\'s houseboat', world: 'hh', owners: ['Hein'], w: 9, d: 5, wall: '#e8dcc4', floor: '#7a5232', beam: '#1e2a4a', trim: '#1e2a4a', plankLine: '#5e3c22',
+  hello: () => HH_NPCS.find(n => n.name === 'Hein').inside ? 'Hein\'s houseboat. It rocks gently. Mind your head!' : 'Hein is at his kiosk. His houseboat is never locked.',
+  spots: {Hein: {x: 1.8, z: -0.4, yaw: Math.PI / 2, anim: 'sitread'}}, night: {Hein: {x: -3.0, z: -1.0, yaw: Math.PI / 2, anim: 'sleep'}},
+  talk: {Hein: ['Forty years at sea, now I sell fish rolls. Best decision ever.', 'That chart is from my first ship, the Anna Lena.', 'Moin! Kettle is on.']},
+  furnish(R, H) {
+    [-2.4, 0, 2.4].forEach(x => { R.onWall(M('#c9a66a'), x, 1.6, 0.7, 0.7); R.onWall(VIEW_MAT.hh, x, 1.6, 0.56, 0.56).position.z += 0.005; });
+    R.bed(-3.3, -0.9, 1.0, 2.0, '#1e2a4a', '#f2ece0', Math.PI / 2);
+    const wh = new THREE.Group(); wh.position.set(3.9, 1.3, -1.9); R.g.add(wh); const rim = add(new THREE.TorusGeometry(0.42, 0.04, 8, 24), '#8a5a36', 0, 0, 0, wh); for (let i = 0; i < 8; i++) { const sp = add(cyl(0.025, 0.025, 1.1, 6), '#8a5a36', 0, 0, 0, wh, false); sp.rotation.z = i * Math.PI / 8; } R.box(0.2, 1.3, 0.2, '#6b4528', 3.9, 0.65, -2.1); H.wheel = wh;
+    R.chair(1.8, -0.4, Math.PI / 2, '#5e3c22'); R.table(0.8, -0.4, 0.9, 0.8, '#6b4528'); mugAt(R, 0.7, 0.8, -0.5, '#1e2a4a');
+    R.frame(0.9, 1.75, 1.0, 0.6, (g, w, h) => { g.fillStyle = '#e8dcb0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2f5f9a'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x < w; x += 6) g.lineTo(x, h * 0.6 + Math.sin(x * 0.1) * 12); g.stroke(); g.fillStyle = '#c0392b'; g.beginPath(); g.arc(w * 0.7, h * 0.4, 4, 0, 7); g.fill(); });
+    R.box(0.5, 0.5, 0.5, '#4a7a9a', -1.4, 0.25, 1.6); R.cyl(0.03, 0.03, 1.4, '#6b4528', -4.2, 0.7, 1.6, true);
+    const lt = add(sph(0.12, 10), new THREE.MeshBasicMaterial({color: '#ffd27a'}), -1.4, 2.1, 0.0, R.g, false);
+    R.act(3.9, -1.1, 1.2, 'spin the ship\'s wheel', () => { H.spin = 2.5; toast('Full steam ahead! (The houseboat stays where it is.)'); });
+    R.act(0.9, -1.6, 1.1, 'study the sea chart', () => toast('An old chart of the North Sea. Someone marked "best fish rolls" on Helgoland.'));
+  },
+  update(dt, H) { H.g.rotation.z = Math.sin(t * 0.9) * 0.012; if (H.wheel) { H.spin = Math.max(0, (H.spin || 0) - dt); H.wheel.rotation.z += dt * H.spin * 3; } }});
+defHome('merle', {title: 'Merle\'s flat (7th floor)', world: 'hh', owners: ['Merle'], w: 10, d: 7, wall: '#f4f4f2', floor: '#c9b48a', beam: '#3a4a5a', trim: '#3a4a5a', card: '🛗  Up to the 7th floor …', cardOut: '🛗  Back down …',
+  exitAt: () => ({x: TOWER.x + 0.5, z: -1.4}),
+  hello: () => HH_NPCS.find(n => n.name === 'Merle').inside ? 'Merle\'s flat. Photos everywhere, and a bike on the wall.' : 'Merle is out jogging. She left the door open for you.',
+  spots: {Merle: {x: -2.0, z: 0.6, yaw: 0.4, anim: 'sitread', y: 0}}, night: {Merle: {x: 3.4, z: -1.6, yaw: 0, anim: 'sleep'}},
+  talk: {Merle: ['Every photo on that wall is from a sunrise run.', 'Floor seven is perfect: high enough for the view, low enough for the stairs.', 'Want to join my Sunday run along the Elbe?']},
+  furnish(R) {
+    R.onWall(VIEW_MAT.hh, -1.0, 1.45, 3.2, 1.7); R.onWall(M('#3a4a5a'), -1.0, 1.45, 3.3, 1.8).position.z -= 0.01;
+    R.bed(3.4, -1.6, 2.1, 1.4, '#e8743a'); R.sofa(-2.0, 0.4, 0.4, '#5a7a9a', 1.8);
+    for (let i = 0; i < 9; i++) R.frame(-1.6 + (i % 3) * 0.5, 1.4 + Math.floor(i / 3) * 0.45, 0.34, 0.26, (g, w, h) => { const c = ['#f2b8a0', '#8fc4ec', '#f6d27a', '#b38fd9'][i % 4]; g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = '#3a4a5a'; g.fillRect(0, h * 0.7, w, h * 0.3); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(w * 0.7, h * 0.4, 8, 0, 7); g.fill(); }, 'left');
+    const bk = new THREE.Group(); bk.position.set(2.0, 1.6, -3.38); R.g.add(bk); [-0.45, 0.45].forEach(x => { const wl = add(new THREE.TorusGeometry(0.3, 0.025, 6, 20), '#222', x, 0, 0, bk); }); link([-0.45, 0, 0], [0, 0.25, 0], 0.025, '#e2453a', bk); link([0, 0.25, 0], [0.45, 0, 0], 0.025, '#e2453a', bk); link([-0.1, 0.3, 0], [0.25, 0.3, 0], 0.025, '#222', bk);
+    R.shelf(4.6, 1.0, 1.9, 'right', true, 1.6); R.plant(-4.4, 2.6, 1.2); R.lamp(-0.6, -0.4);
+    R.box(0.35, 0.25, 0.22, '#222', -0.9, 0.86, 1.3, false); R.table(-0.9, 1.3, 0.9, 0.6, '#f2ece0', 0.8);
+    R.act(-4.3, -1.0, 1.2, 'look at Merle\'s photo wall', () => toast('Sunrises over the Elbe, the Michel in fog, a heron on a pontoon. Merle has a good eye.'));
+    R.act(-0.9, 1.9, 1.0, 'peek through Merle\'s camera', () => toast('Click! You took a photo of … the ceiling. Merle: "Art!"'));
+  }});
+defHome('oma', {title: 'Oma Petersen\'s house', world: 'hh', owners: ['Oma Petersen'], w: 9, d: 7, wall: '#f4ead8', floor: '#8a5a36', beam: '#6b2f2a', trim: '#f2ece0',
+  hello: () => HH_NPCS.find(n => n.name === 'Oma Petersen').inside ? 'Oma Petersen\'s living room. It smells of tea and butter cake.' : 'Oma Petersen is out walking Krümel. There is cake on the table anyway.',
+  spots: {'Oma Petersen': {x: -2.2, z: 0.2, yaw: Math.PI / 2 - 0.3, anim: 'knit'}}, night: {'Oma Petersen': {x: 3.2, z: -1.5, yaw: 0, anim: 'sleep'}},
+  talk: {'Oma Petersen': ['Have a piece of Butterkuchen, min Deern. You are too thin.', 'I am knitting Krümel a winter jumper. Red, of course.', 'That clock belonged to my grandfather. It is always four minutes late.', 'Tea with rock candy and cream. Proper Frisian style!']},
+  furnish(R, H) {
+    R.window(-1.6); R.window(1.4, 1.2);
+    R.bed(3.2, -1.5, 2.1, 1.3, '#c0392b', '#fff');
+    const arm = new THREE.Group(); arm.position.set(-2.2, 0, 0.2); arm.rotation.y = Math.PI / 2 - 0.3; R.g.add(arm); add(box(0.8, 0.4, 0.75), '#7a3a4a', 0, 0.2, 0, arm); add(box(0.8, 0.7, 0.18), '#7a3a4a', 0, 0.6, -0.32, arm); [-1, 1].forEach(s => add(box(0.14, 0.32, 0.75), '#7a3a4a', s * 0.36, 0.5, 0, arm)); H.cols.push({x: -2.2, z: 0.2, r: 0.5});
+    R.table(-0.7, 0.4, 0.9, 0.9, '#6b4528'); R.cyl(0.5, 0.5, 0.01, '#f6f1e6', -0.7, 0.81, 0.4);
+    R.cyl(0.16, 0.16, 0.08, '#e8c060', -0.6, 0.85, 0.35); R.box(0.1, 0.04, 0.12, '#e8c060', -0.95, 0.83, 0.6, false); mugAt(R, -0.45, 0.8, 0.6, '#2f5f9a'); mugAt(R, -0.9, 0.8, 0.15, '#2f5f9a');
+    R.chair(0.2, 0.4, -Math.PI / 2, '#6b4528');
+    R.box(0.5, 2.1, 0.35, '#5e3c22', 4.1, 1.05, -2.9); add(cyl(0.18, 0.18, 0.03, 16), '#f2ece0', 4.1, 1.7, -2.71, R.g, false).rotation.x = Math.PI / 2; H.pend = add(box(0.03, 0.5, 0.02), '#d9a52f', 4.1, 0.9, -2.71, R.g, false);
+    for (let i = 0; i < 12; i++) R.onWall(M(i % 2 ? '#ffffff' : '#2f5f9a'), -4.15 + (i % 6) * 0.22, 1.3 + Math.floor(i / 6) * 0.22, 0.2, 0.2); // Friesenkacheln
+    R.cyl(0.4, 0.4, 0.14, '#c0392b', 1.6, 0.07, 2.4, true); R.ball(0.24, '#f2e6d0', 1.6, 0.2, 2.4).scale.y = 0.4;
+    R.box(1.2, 0.8, 0.4, '#6b4528', -3.6, 0.4, -2.85); const bot = add(sph(1, 12), new THREE.MeshToonMaterial({color: '#bfe6e0', gradientMap: grad, transparent: true, opacity: 0.5}), -3.6, 1.02, -2.85, R.g, false); bot.scale.set(0.3, 0.13, 0.13); R.box(0.2, 0.12, 0.02, '#f2ece0', -3.6, 1.04, -2.85, false);
+    [2.6, 3.3].forEach((x, i) => R.frame(x, 1.9, 0.36, 0.44, (g, w, h) => { g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, w, h); g.fillStyle = '#7a5a4a'; g.beginPath(); g.arc(w / 2, h * 0.4, 16, 0, 7); g.fill(); g.fillRect(w / 2 - 20, h * 0.6, 40, 40); }));
+    R.act(-0.7, 1.15, 1.2, 'have a piece of butter cake', () => yum('Mmmh, Butterkuchen! Oma Petersen\'s secret: "More butter."'));
+    R.act(4.1, -2.2, 1.1, 'wind the grandfather clock', () => toast('Tick, tock. Still four minutes late. Some things never change.'));
+    R.act(-3.6, -2.2, 1.1, 'look at the ship in a bottle', () => toast('A tiny three-master in a bottle. Opa Petersen built it at sea in 1962.'));
+  },
+  update(dt, H) { if (H.pend) H.pend.rotation.z = Math.sin(t * 2.2) * 0.25; }});
+// --- Raja Ampat ---
+defHome('yosi', {title: 'Yosi\'s homestay', world: 'ra', owners: ['Yosi'], w: 10, d: 7, wall: '#e8d8b0', wall2: '#dcc894', floor: '#c9a66a', beam: '#6b4528', plankLine: '#a5844a',
+  hello: () => RA_NPCS.find(n => n.name === 'Yosi').inside ? 'Yosi\'s homestay. Shoes off, sea breeze on.' : 'Yosi is out. The homestay is always open for guests.',
+  spots: {Yosi: {x: 1.4, z: -2.2, yaw: 0, anim: 'cook'}}, night: {Yosi: {x: -3.6, z: -1.4, yaw: 0, anim: 'sleep'}},
+  talk: {Yosi: ['Selamat datang! Welcome! Sit, eat!', 'The dive board has today\'s tips. Mantas at the cleaning station this afternoon!', 'My grandmother taught me this sambal. Very spicy. Very good.']},
+  furnish(R) {
+    R.window(-1.8, 1.8, 1.0); R.window(3.4, 1.2, 1.0);
+    R.bed(-3.6, -1.4, 2.0, 1.3, '#d9652f', '#f2e6d0'); add(new THREE.ConeGeometry(0.9, 2.0, 12, 1, true), new THREE.MeshToonMaterial({color: '#ffffff', gradientMap: grad, transparent: true, opacity: 0.35, side: THREE.DoubleSide}), -3.6, 1.6, -1.4, R.g, false);
+    R.kitchen(1.4, 2.4, '#b5844a', '#6b4528'); R.rug(3.2, 2.0, '#d9a52f', 0.4, 1.0, '#c0392b');
+    R.table(0.4, 1.0, 1.6, 0.9, '#6b4528', 0.35); ['#e2453a', '#f2e6d0', '#e8c060'].forEach((c, i) => R.cyl(0.13, 0.1, 0.06, c, -0.1 + i * 0.45, 0.4, 1.0));
+    [[-0.6, 1.0], [1.4, 1.0], [0.4, 1.9]].forEach(([x, z]) => { R.box(0.55, 0.06, 0.55, '#8a3b34', x, 0.03, z, false); R.seat(x, z, Math.atan2(0.4 - x, 1.0 - z), 0.05, {x: x + (x - 0.4) * 0.5, z: z + 0.6}, 'Sitting on the floor cushion. Walk or press F to get up'); });
+    R.text('DIVE TIPS', 4.7, 1.9, 1.2, 0.3, '#2fb6c9', '#ffffff', 'right').position.z = 0.6; R.onWall(wallArt((g, w, h) => { g.fillStyle = '#f2ece0'; g.fillRect(0, 0, w, h); g.fillStyle = '#1e2a4a'; g.font = '600 12px sans-serif'; ['Mantas: afternoon', 'Turtles: lagoon', 'Wreck: back side', 'Sharks: reef edge'].forEach((s, i) => g.fillText(s, 8, 20 + i * 20)); }), 0.6, 1.3, 1.2, 0.8, 'right');
+    for (let i = 0; i < 3; i++) { R.box(0.25, 0.12, 0.35, ['#e2453a', '#2fb6c9', '#d9a52f'][i], 4.6, 0.3 + i * 0.4, -2.0, false); }
+    R.act(4.2, 0.6, 1.3, 'read the dive tips board', () => toast('Yosi\'s tips: mantas in the afternoon, turtles in the lagoon, and the old wreck lies on the back side of the island.'));
+    R.act(1.4, -1.4, 1.2, 'taste Yosi\'s sambal', () => yum('Hot hot HOT! Yosi laughs and hands you a coconut.'));
+  }});
+defHome('daniel', {title: 'Pak Daniel\'s house', world: 'ra', owners: ['Pak Daniel'], w: 8, d: 6, wall: '#6fa8c8', floor: '#b5844a', beam: '#3f6a8a', trim: '#f2ece0', plankLine: '#8a6a3a',
+  hello: () => RA_NPCS.find(n => n.name === 'Pak Daniel').inside ? 'Pak Daniel\'s blue house. Nets, rods and a carved boat model.' : 'Pak Daniel is out fishing. Come in anyway.',
+  spots: {'Pak Daniel': {x: 1.6, z: 0.2, yaw: -Math.PI / 2, anim: 'kneel'}}, night: {'Pak Daniel': {x: -2.4, z: -1.6, yaw: Math.PI / 2, anim: 'sleep', y: -0.55}},
+  talk: {'Pak Daniel': ['I am mending my net. A hole lets the big fish go!', 'I carved this boat when I was a boy.', 'The sea gives what we need. Never take more.']},
+  furnish(R) {
+    R.window(0.4, 1.2, 0.9);
+    R.box(2.0, 0.1, 1.2, '#d9a52f', -2.4, 0.05, -1.6, false); R.box(1.6, 0.1, 0.5, '#e2453a', -2.4, 0.11, -1.6, false); R.seat(-2.4, -1.6, Math.PI / 2, 0.15, {x: -2.4, z: -0.6}, 'A simple sleeping mat. Walk or press F to get up', true);
+    const net = add(new THREE.PlaneGeometry(2.6, 1.6, 8, 6), new THREE.MeshToonMaterial({color: '#5a8a6a', gradientMap: grad, wireframe: true}), 2.4, 1.4, -2.9, R.g, false);
+    const net2 = add(new THREE.PlaneGeometry(1.4, 1.0, 6, 4), new THREE.MeshToonMaterial({color: '#5a8a6a', gradientMap: grad, wireframe: true}), 1.0, 0.03, 0.2, R.g, false); net2.rotation.x = -Math.PI / 2;
+    [[-3.6, 0.6], [-3.6, 1.0]].forEach(([x, z]) => { const rd = R.cyl(0.02, 0.02, 2.4, '#8a6a3a', x, 1.2, z); rd.rotation.z = 0.2; });
+    const bt = new THREE.Group(); bt.position.set(-1.4, 0.9, -2.85); R.g.add(bt); add(sph(1, 12), '#8a5a36', 0, 0, 0, bt).scale.set(0.45, 0.08, 0.1); add(box(0.02, 0.4, 0.02), '#6b4528', 0, 0.2, 0, bt, false); add(new THREE.PlaneGeometry(0.3, 0.3), M('#f2ece0'), 0.08, 0.25, 0, bt, false);
+    R.box(1.0, 0.8, 0.3, '#6b4528', -1.4, 0.4, -2.85); R.box(0.6, 0.4, 0.4, '#a5844a', 3.2, 0.2, 1.8); R.cyl(0.08, 0.08, 0.2, '#d9a52f', 3.2, 0.5, 1.8);
+    R.act(-1.4, -2.1, 1.2, 'admire the carved boat', () => toast('A little outrigger canoe, carved from one piece of wood. Pak Daniel was 12.'));
+    R.act(1.0, 0.9, 1.0, 'help mend the net', () => yum('Knot, pull, knot. Pak Daniel nods: "Good hands."'));
+  }});
+defHome('maya', {title: 'Maya\'s house', world: 'ra', owners: ['Maya'], w: 8, d: 6, wall: '#f2b8a0', floor: '#c9a66a', beam: '#b5602f', trim: '#fff4ea', plankLine: '#a5844a',
+  hello: () => RA_NPCS.find(n => n.name === 'Maya').inside ? 'Maya\'s house: shells on every shelf!' : 'Maya is at the beach. Her shell collection is waiting for you.',
+  spots: {Maya: {x: 1.8, z: 0.4, yaw: -0.4, anim: 'kneel'}}, night: {Maya: {x: -2.6, z: -1.6, yaw: Math.PI / 2, anim: 'sleep', y: -0.55}},
+  talk: {Maya: ['This one is a cowrie. That one is a cone shell, never touch a living one!', 'I drew the dolphins. They are smiling because they are happy.', 'Do you want to fly my kite later?']},
+  furnish(R) {
+    R.window(0.6, 1.2, 0.9);
+    R.box(2.0, 0.12, 1.1, '#2fb6c9', -2.6, 0.06, -1.6, false); R.box(0.5, 0.12, 0.3, '#fff', -3.3, 0.14, -1.6, false); R.seat(-2.6, -1.6, Math.PI / 2, 0.16, {x: -2.6, z: -0.6}, 'Maya\'s sleeping mat. Walk or press F to get up', true);
+    R.shelf(2.4, 1.6, 1.4, 'back', false); for (let i = 0; i < 15; i++) { const sh = R.ball(0.06 + (i % 3) * 0.02, ['#f6e7d4', '#f2b8a0', '#e8c060', '#ffffff', '#d9a0c0'][i % 5], 1.8 + (i % 5) * 0.28, 0.4 + Math.floor(i / 5) * 0.35, -2.78); sh.scale.y = 0.6; }
+    for (let i = 0; i < 4; i++) R.frame(-2.6 + i * 0.7 + 0.2, 1.9, 0.5, 0.36, (g, w, h) => { g.fillStyle = '#fffbe8'; g.fillRect(0, 0, w, h); g.fillStyle = ['#2fb6c9', '#e2453a', '#3f8f5a', '#d9a52f'][i]; g.beginPath(); g.ellipse(w / 2, h / 2, 30, 14, 0.3, 0, 7); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(w / 2 + 18, h / 2 - 3, 3, 0, 7); g.fill(); });
+    const kite = add(new THREE.PlaneGeometry(0.7, 0.7), new THREE.MeshToonMaterial({color: '#e2453a', gradientMap: grad, side: THREE.DoubleSide}), 3.85, 1.7, 1.0, R.g, false); kite.rotation.set(0, -Math.PI / 2, Math.PI / 4);
+    R.cyl(0.14, 0.1, 0.2, '#e2453a', 1.4, 0.1, 1.6); R.box(0.04, 0.4, 0.04, '#d9a52f', 1.6, 0.2, 1.7, false);
+    R.act(2.4, -2.0, 1.3, 'look at Maya\'s shells', () => toast('Cowries, cone shells, a tiny nautilus and one very suspicious "shell" that is actually a bottle cap.'));
+  }});
+// Hannahs Haus kommt aus l3_raja3.js (defHome('hannah', ...))
+// Bauen der Zimmer: Merker, welches Haus gerade gebaut wird (für Hilfsfunktionen)
+// --- Hannahs Strandhaus mit Home-Gym (Raja Ampat, Ostseite) ---
+defHome('hannah', {title: 'Hannah\'s home gym', world: 'ra', owners: ['Hannah'], w: 10, d: 7, wall: '#f6f7f6', wall2: '#eef3f4', floor: '#4a4f55', planks: false, beam: '#2fb6c9', trim: '#2a2e33',
+  exitAt: () => ({x: HAN.x + 3.5, z: HAN.z}),
+  hello: () => RA_NPCS.find(n => n.name === 'Hannah').inside ? 'Hannah\'s home gym! Rack, rower, dumbbells, punching bag. Grab a station!' : 'Hannah is out running. Her gym is open, help yourself!',
+  spots: {Hannah: {x: -3.4, z: -2.15, yaw: 0, anim: 'squat'}}, night: {Hannah: {x: 4.0, z: -2.4, yaw: 0, anim: 'sleep'}},
+  talk: {Hannah: ['Welcome to the Pain Cave! Just kidding, it is the Fun Cave.', 'Every medal on that shelf is from a race. The little one is my favourite: my first 5k.', 'Try the rower. Ten minutes and you see the ocean in your dreams.', 'Smoothie? The blender is by the window.', 'Rest days are training days too. Says my coach. I ignore her.']},
+  furnish(R, H) {
+    R.window(2.2, 1.6, 1.0); R.window(-0.9, 1.0, 0.8, 2.0);
+    // Spiegelwand links
+    R.onWall(new THREE.MeshToonMaterial({color: '#cfe8ef', gradientMap: grad, emissive: '#2a3a40'}), -0.2, 1.25, 4.6, 1.9, 'left');
+    R.text('SWEAT. SMILE. REPEAT.', -2.6, 2.35, 2.2, 0.3, '#2fb6c9', '#ffffff', 'back');
+    // Kraftstation (Rack) mit Langhantel
+    [[-4.1, -2.85], [-2.7, -2.85], [-4.1, -1.65], [-2.7, -1.65]].forEach(([x, z]) => R.box(0.08, 2.3, 0.08, '#2a2e33', x, 1.15, z, false));
+    R.box(1.5, 0.06, 0.06, '#2a2e33', -3.4, 2.28, -2.85, false); R.box(1.5, 0.06, 0.06, '#2a2e33', -3.4, 2.28, -1.65, false);
+    const bb = R.cyl(0.02, 0.02, 2.2, '#c9d2da', -3.4, 1.42, -1.65); bb.rotation.z = Math.PI / 2; [-1, 1].forEach(s => { [0, 1].forEach(k => { const pl = R.cyl(0.22 - k * 0.04, 0.22 - k * 0.04, 0.05, ['#e2453a', '#2fb6c9'][k], -3.4 + s * (0.85 + k * 0.06), 1.42, -1.65); pl.rotation.z = Math.PI / 2; }); });
+    H.cols.push({x0: -4.2, x1: -2.6, z0: -3.0, z1: -2.75}, {x: -4.1, z: -1.65, r: 0.08}, {x: -2.7, z: -1.65, r: 0.08});
+    // Klimmzugstange an der Rückwand
+    [-0.4, 0.8].forEach(x => R.box(0.06, 0.06, 0.4, '#2a2e33', x, 2.3, -3.2, false)); const pb = R.cyl(0.025, 0.025, 1.3, '#c9d2da', 0.2, 2.3, -3.02); pb.rotation.z = Math.PI / 2;
+    // Hantelablage
+    R.box(1.6, 0.6, 0.5, '#2a2e33', -1.3, 0.3, -3.1); for (let i = 0; i < 5; i++) [0.45, 0.62].forEach(y => { const dbx = -1.95 + i * 0.32, c = ['#e2453a', '#ff8a3a', '#ffd43b', '#3f8f5a', '#2fb6c9'][i]; const d = R.cyl(0.015, 0.015, 0.26, '#888', dbx, y, -3.0); d.rotation.x = Math.PI / 2; [-0.1, 0.1].forEach(dz => R.cyl(0.06 + i * 0.006, 0.06 + i * 0.006, 0.05, c, dbx, y, -3.0 + dz).rotation.x = Math.PI / 2); });
+    // Hantelbank
+    R.box(1.3, 0.1, 0.35, '#e2453a', -1.4, 0.48, 0.3); R.box(0.1, 0.45, 0.3, '#2a2e33', -1.9, 0.22, 0.3, false); R.box(0.1, 0.45, 0.3, '#2a2e33', -0.9, 0.22, 0.3, false); H.cols.push({x0: -2.1, x1: -0.7, z0: 0.1, z1: 0.5});
+    // Rudergerät
+    R.box(2.0, 0.08, 0.22, '#2a2e33', 3.2, 0.25, -0.5); R.box(0.35, 0.08, 0.35, '#1e1e22', 3.4, 0.38, -0.5, false); R.cyl(0.28, 0.28, 0.18, '#2fb6c9', 2.25, 0.45, -0.5, false).rotation.z = Math.PI / 2; H.cols.push({x0: 2.1, x1: 4.3, z0: -0.7, z1: -0.3});
+    // Boxsack an der rechten Wand
+    R.box(0.08, 0.08, 0.7, '#2a2e33', 4.6, 2.5, 1.8, false); link([4.25, 2.5, 1.8], [4.25, 2.1, 1.8], 0.012, '#888', R.g); const bag = new THREE.Group(); bag.position.set(4.25, 2.1, 1.8); R.g.add(bag); add(cyl(0.24, 0.24, 1.05, 14), '#1e1e22', 0, -0.55, 0, bag); add(cyl(0.245, 0.245, 0.1, 14), '#e2453a', 0, -0.2, 0, bag, false); H.bag = bag; H.cols.push({x: 4.25, z: 1.8, r: 0.3});
+    // Kettlebells, Plyo-Box, Matten, Springseil
+    [0, 1, 2, 3].forEach(i => { R.ball(0.12 + i * 0.02, ['#2a2e33', '#e2453a', '#ffd43b', '#2fb6c9'][i], -4.4 + i * 0.4, 0.13 + i * 0.02, 1.2); add(new THREE.TorusGeometry(0.08, 0.025, 6, 12), '#2a2e33', -4.4 + i * 0.4, 0.3 + i * 0.04, 1.2, R.g, false); }); H.cols.push({x0: -4.6, x1: -3.0, z0: 1.0, z1: 1.4});
+    R.box(0.6, 0.5, 0.6, '#b5844a', -4.0, 0.25, 2.6); R.rug(1.9, 0.7, '#3f8f6a', -1.6, 2.2); [0, 1].forEach(i => R.cyl(0.1, 0.1, 0.65, ['#8a63c9', '#ff6a4a'][i], 1.2 + i * 0.25, 0.1, 2.9).rotation.z = Math.PI / 2);
+    // Smoothie-Bar am Fenster, Bett hinten rechts, Medaillen-Regal
+    R.box(1.4, 0.9, 0.5, '#f2ece0', 2.2, 0.45, -3.05); R.box(1.44, 0.05, 0.54, '#2fb6c9', 2.2, 0.92, -3.05, false); R.cyl(0.08, 0.1, 0.3, '#c9e8f0', 1.9, 1.1, -3.0); R.cyl(0.06, 0.06, 0.12, '#ffd43b', 2.5, 1.0, -3.0);
+    R.bed(4.0, -2.4, 2.0, 1.2, '#2fb6c9', '#ffffff');
+    R.box(0.3, 1.4, 1.4, '#f2ece0', 4.8, 0.7, -0.2 + 2.0 - 2.0 + 0.0, false);
+    for (let i = 0; i < 5; i++) { const ty = 1.45, tz = -0.75 + i * 0.28; R.cyl(0.05, 0.035, 0.18, '#e8c060', 4.75, ty, tz); R.cyl(0.06, 0.06, 0.03, '#e8c060', 4.75, ty + 0.1, tz); }
+    for (let i = 0; i < 6; i++) { const mz = -0.9 + i * 0.3; link([4.92, 2.0, mz], [4.88, 1.7, mz], 0.006, ['#e2453a', '#2fb6c9', '#ffd43b'][i % 3], R.g); R.ball(0.06, i % 2 ? '#e8c060' : '#c9d2da', 4.87, 1.65, mz).scale.z = 0.3; }
+    H.cols.push({x0: 4.6, x1: 5.0, z0: -0.9, z1: 0.5});
+    // Stationen für dich
+    R.act(-3.4, -1.15, 1.0, 'squats at the rack', () => workout('squat', -3.4, -1.2, 0, 'Ten deep squats! Your legs are on fire.'));
+    R.act(0.2, -2.6, 0.9, 'pull-ups at the bar', () => workout('pullup', 0.2, -2.75, Math.PI, 'Pull-ups! Chin over the bar, every single one.'));
+    R.act(-1.3, -2.4, 1.0, 'curl some dumbbells', () => workout('curl', -1.3, -2.4, 0, 'Bicep curls, left, right, left … looking strong!'));
+    R.act(3.0, 0.1, 1.0, 'row on the rowing machine', () => workout('row', 3.4, -0.5, -Math.PI / 2, 'Five hundred metres on the rower. Whoosh!'));
+    R.act(3.5, 1.8, 1.0, 'punch the bag', () => workout('punch', 3.5, 1.8, Math.PI / 2, 'Jab, cross, hook! The bag swings like crazy.', () => { H.bagV = 1.3; }));
+    R.act(-1.6, 2.2, 1.0, 'jumping jacks on the mat', () => workout('jump', -1.6, 2.2, 0, 'Fifty jumping jacks! Heart rate: high. Mood: higher.'));
+    R.act(2.2, -2.5, 1.0, 'blend a mango smoothie', () => { try { noiseHit(actx.currentTime, 'bandpass', 900, 0.8, 0.05, 1.2, bus.fx); } catch (e) {} yum('Bzzzzz! Mango, banana, coconut water. Hannah was right: delicious.'); });
+  },
+  update(dt, H) { if (H.bag) { H.bagV = (H.bagV || 0) * Math.exp(-dt * 1.5); H.bag.rotation.x = Math.sin(t * 5) * 0.3 * H.bagV; } }});
 
 /* =====================================================================
    EINGABE, OBERFLÄCHE, TON
@@ -5287,9 +6171,9 @@ function sunTimes(d) {
   }
   return {rise, set};
 }
-const ACT_TXT = {pigfeed: 'is feeding the pigs', scratch: 'is scratching the pigs', fork: 'is forking fresh straw', tireswing: 'is on the tire swing', chase: 'is chasing the piglets', piglets: 'is feeding the piglets', bales: 'is reading on the hay bales', garden: 'is watering the garden', bench: 'is sitting on the bench', chop: 'is chopping wood', mail: 'is checking the mail', view: 'is enjoying the view', paint: 'is painting the mountains', yoga: 'is doing yoga', hammock: 'is napping in the hammock', grill: 'is grilling', guitar: 'is playing guitar', jog: 'is jogging', kiosk: 'is selling fish rolls', gulls: 'is feeding the seagulls', photo: 'is taking photos of ships', read: 'is reading on a bench', feed: 'is feeding the seagulls', stroll: 'is out for a stroll', host: 'is at the homestay', cook: 'is cooking', sweep: 'is sweeping the beach', pray: 'is at the temple', fish: 'is fishing on the jetty', mend: 'is mending the net', sandcastle: 'is building a sandcastle', shells: 'is collecting shells', swing: 'is on the swing', worship: 'is worshipping you', serve: 'is behind the bar', serve2: 'is behind the bar', pour: 'is pouring wine', shelf: 'is sorting the wine shelf', barrel: 'is checking the barrels', tables: 'is clearing the terrace'};
+const ACT_TXT = {run: 'is running around the island', pullups: 'is doing pull-ups on the beach', pushups: 'is doing push-ups', squats: 'is doing squats', stretch: 'is stretching on the beach', hens: 'is feeding the chickens', hens2: 'is feeding the chickens', eggs: 'is collecting eggs', pigfeed: 'is feeding the pigs', scratch: 'is scratching the pigs', fork: 'is forking fresh straw', tireswing: 'is on the tire swing', chase: 'is chasing the piglets', piglets: 'is feeding the piglets', bales: 'is reading on the hay bales', garden: 'is watering the garden', bench: 'is sitting on the bench', chop: 'is chopping wood', mail: 'is checking the mail', view: 'is enjoying the view', paint: 'is painting the mountains', yoga: 'is doing yoga', hammock: 'is napping in the hammock', grill: 'is grilling', guitar: 'is playing guitar', jog: 'is jogging', kiosk: 'is selling fish rolls', gulls: 'is feeding the seagulls', photo: 'is taking photos of ships', read: 'is reading on a bench', feed: 'is feeding the seagulls', stroll: 'is out for a stroll', host: 'is at the homestay', cook: 'is cooking', sweep: 'is sweeping the beach', pray: 'is at the temple', fish: 'is fishing on the jetty', mend: 'is mending the net', sandcastle: 'is building a sandcastle', shells: 'is collecting shells', swing: 'is on the swing', worship: 'is worshipping you', serve: 'is behind the bar', serve2: 'is behind the bar', pour: 'is pouring wine', shelf: 'is sorting the wine shelf', barrel: 'is checking the barrels', tables: 'is clearing the terrace'};
 const npcStatus = n => n.inside ? 'is at home' : n.state === 'walk' ? 'is on the way' : n.act && ACT_TXT[n.act.id] ? ACT_TXT[n.act.id] : 'is outside';
-const NPC_COL = {Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Mila: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
+const NPC_COL = {Hannah: '#ff6a4a', Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Sarah: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
 function legal(b, parts) { parts.forEach(([tag, text]) => b.append(el(tag === 'note' ? 'p' : tag, tag === 'note' ? 'note' : null, text))); }
 const SVG = {
   sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
@@ -5498,7 +6382,7 @@ function buildMapBase() {
   g.strokeStyle = '#3a2414'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(sx0), Z(sz0) - 7); g.lineTo(X(sx0), Z(sz0) + 6); g.moveTo(X(sx0) - 4, Z(sz0) - 3); g.lineTo(X(sx0) + 4, Z(sz0) - 3); g.stroke();
 }
 buildMapBase();
-const NPCCOL = {Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Mila: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
+const NPCCOL = {Hannah: '#ff6a4a', Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Sarah: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
 let naviView = null;
 function fitCanvas(c) { const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return d; }
 function arrow(g, x, y, a, s) {
@@ -5555,6 +6439,7 @@ function drawNavi() {
   if (place === 'museum') { naviView = null; drawMusPlan(g, w, h); return; }
   if (place === 'hh') { drawHHMap(g, w, h); return; }
   if (place === 'apt') { naviView = null; drawAptPlan(g, w, h); return; }
+  if (place === 'home') { naviView = null; drawHomePlan(g, w, h); return; }
   if (place === 'ra') { drawRAMap(g, w, h); return; }
   const vw = naviZoom, vh = vw * h / w, ww = MAPW.x1 - MAPW.x0, wh = MAPW.z1 - MAPW.z0;
   const x0 = vw >= ww ? MAPW.x0 - (vw - ww) / 2 : Math.max(MAPW.x0, Math.min(MAPW.x1 - vw, P.x - vw / 2));
@@ -5600,7 +6485,7 @@ function drawHHMap(g, w, h) {
   arrow(g, X(P.x), Z(P.z), Math.atan2(Math.sin(yaw), -Math.cos(yaw)), Math.max(6, s * 1.6));
 }
 
-const RAV = {x0: -60, z0: -30, w: 120, h: 80};
+const RAV = {x0: -64, z0: -52, w: 128, h: 100};
 function drawRAMap(g, w, h) {
   RAV.h = RAV.w * h / w; RAV.z0 = 12 - RAV.h / 2;
   const s = w / RAV.w, X = x => (x - RAV.x0) * s, Z = z => (z - RAV.z0) * s;
@@ -5668,6 +6553,7 @@ let puffI = 0, puffTimer = 0;
 function puff(x, z, y) { const p = puffs[puffI++ % puffs.length]; p.life = 0.5; p.m.visible = true; p.m.position.set(x + (Math.random() - .5) * .2, y + 0.08, z + (Math.random() - .5) * .2); }
 
 const P = {x: 0, z: 2.6}, vel = {x: 0, z: 0}, camT = {x: 0, y: 0, z: 1}, camOff = {y: 9.2, z: 10.6, look: 0.6};
+let camYaw = 0; // Kamera dreht sich auf Raja Ampat um die Insel mit
 let place = 'in', level = 0, floorY = 0, py = 0, vy = 0, onGround = true, yaw = Math.PI, phase = 0, squash = 0, blinkT = 2.5, blinking = 0, t = 0;
 let fireBoost = 0, plantJoy = 0, waterings = 0;
 const myCan = new THREE.Group(); ch.armR.add(myCan); myCan.position.set(0, -0.3, 0.12); myCan.visible = false;
@@ -5699,6 +6585,7 @@ const groundAt = (x, z, y) => place === 'in' ? groundIn(x, z, y) : place === 'ou
 let iceShown = false;
 const ACT_LABEL = {snowball: 'roll a snowball', snowtop: 'put a ball on top', records: 'open the playlist at the record player', water: 'water the plant', stoke: 'open the stove and add wood', sofa: 'sit on the sofa', desk: 'sit at the desk', bed: 'snuggle into bed', stand: 'get up', takebike: 'take your gravel bike outside', ride: 'get on the bike', dismount: 'get off', climb: 'climb the bouldering wall', pole: 'spin on the pole'};
 const npcList = () => place === 'hh' ? HH_NPCS : place === 'ra' ? RA_NPCS : place === 'out' ? NPCS : [];
+const npcHome = n => n && HOME_OF[n.name];
 function npcTalkKnock() {
   const L = npcList();
   for (let i = 0; i < L.length; i++) { const n = L[i]; if (!n.inside && !n.noTalk && Math.hypot(P.x - n.x, P.z - n.z) < 2.6) return 'talk:' + i; }
@@ -5726,6 +6613,7 @@ function availableAction() {
     if (Math.hypot(P.x - PX, P.z - PZ) < 1.3) return 'pole';
     return null;
   }
+  if (place === 'home') { if (seat) return xAvail('seat') || 'stand'; return xAvail('home'); }
   if (place === 'museum' || place === 'hh' || place === 'ra' || place === 'apt') { if (seat) return xAvail('seat') || 'stand'; return xAvail(place) || (swimming ? null : npcTalkKnock()); }
   if (seat) return xAvail('seat') || 'stand';
   if (!riding) { const xo = xAvail('out'); if (xo) return xo; }
@@ -5753,6 +6641,7 @@ function doAction() {
   if (curAct === 'takebike') { bikeState = 'parked'; bike.visible = false; Object.assign(parkB, {x: 3.3, z: 0.3, yaw: Math.PI / 2}); placeOutBike(); toast('Your gravel bike is now outside your door!'); return; }
   if (curAct === 'ride') { riding = true; bikeState = 'riding'; P.x = parkB.x; P.z = parkB.z; yaw = parkB.yaw; toast('Off you go! E rings the bell, F to get off'); return; }
   if (curAct === 'dismount') { dismount(); return; }
+  if (curAct.startsWith('knock:') && npcHome(npcList()[+curAct.slice(6)])) { enterHome(npcHome(npcList()[+curAct.slice(6)])); return; }
   if (curAct.startsWith('knock:')) { const n = npcList()[+curAct.slice(6)]; if (n.inside) { n.t = Math.min(n.t, 1.2); toast(`Knock, knock … ${n.name} is coming out!`); } else toast(`${n.name} is out and about right now.`); return; }
   action = {type: curAct, t: 0, a0: Math.atan2(P.x - PX, P.z - PZ), x: Math.max(-4.0, Math.min(-1.2, P.x))};
   vel.x = vel.z = 0;
@@ -5876,8 +6765,8 @@ function talkTo(n) {
   n.lastLine = line; n.talkT = 4.5; bubbleNpc = n; say(n.name, line, n.voice);
 }
 const PLACE_MSG = {out: 'Left to the summit, right to the neighbours', in: 'The stairs at the back right lead to the hobby room', museum: 'Welcome to the Mountain Museum!', apt: 'Home sweet Hamburg home! Look at that view of the Elbe.'};
-const CAM_F = {out: [1, 1], hh: [1, 1], ra: [1, 1], museum: [0.8, 0.55], apt: [0.75, 0.5], in: [0.5, 0.45]};
-const CAM_O = {out: {y: 6.5, z: 12.5, look: 1.2}, hh: {y: 6.5, z: 12.5, look: 1.2}, ra: {y: 6.5, z: 12.5, look: 1.2}, museum: {y: 11, z: 14.5, look: 1.0}, apt: {y: 11, z: 13.5, look: 1.0}, in: {y: 9.2, z: 10.6, look: 0.6}};
+const CAM_F = {out: [1, 1], hh: [1, 1], ra: [1, 1], museum: [0.8, 0.55], apt: [0.75, 0.5], in: [0.5, 0.45], home: [0.55, 0.4]};
+const CAM_O = {out: {y: 6.5, z: 12.5, look: 1.2}, hh: {y: 6.5, z: 12.5, look: 1.2}, ra: {y: 6.5, z: 12.5, look: 1.2}, museum: {y: 11, z: 14.5, look: 1.0}, apt: {y: 11, z: 13.5, look: 1.0}, in: {y: 9.2, z: 10.6, look: 0.6}, home: {y: 8.6, z: 9.6, look: 0.8}};
 function goPlace(to, at, card) {
   if (transition || flight) return;
   transition = 1; fadeEl.classList.add('on'); for (const k in K) K[k] = false;
@@ -5891,11 +6780,14 @@ function goPlace(to, at, card) {
     else if (to === 'museum') { P.x = 0; P.z = 5.8; yaw = Math.PI; py = 0; level = 0; }
     else if (to === 'hh') { P.x = at ? at.x : TOWER.x; P.z = at ? at.z : -1.4; yaw = 0; py = 0; }
     else if (to === 'apt') { P.x = APT_IN.x; P.z = APT_IN.z; yaw = Math.PI / 2; py = 0; level = 0; aptDoorT = 1.6; }
+    else if (to === 'home') { const H = HOMES[curHome]; P.x = H.doorX || 0; P.z = H.d / 2 - 1.1; yaw = Math.PI; py = 0; level = 0; }
+    else if (to === 'ra') { P.x = at ? at.x : RA_PARK.ex; P.z = at ? at.z : RA_PARK.ez; yaw = 0; py = raGround(P.x, P.z, 1); }
     else { P.x = 0; P.z = 3.7; yaw = Math.PI; py = 0; level = 0; }
-    vel.x = vel.z = 0; onGround = true; floorY = py; action = null;
+    vel.x = vel.z = 0; onGround = true; floorY = py; action = null; camYaw = to === 'ra' ? raCamYaw() : 0;
     const f = CAM_F[to] || [1, 1]; camT.x = P.x * f[0]; camT.z = P.z * f[1]; camT.y = py; Object.assign(camOff, CAM_O[to] || CAM_O.out);
     bubbleEl.hidden = true;
-    if (PLACE_MSG[to] && !(to === 'out' && from !== 'in')) toast(PLACE_MSG[to]);
+    if (to === 'home') toast(HOMES[curHome].hello());
+    else if (PLACE_MSG[to] && !(to === 'out' && from !== 'in')) toast(PLACE_MSG[to]);
     if (to === 'museum' && GBK.owner && GBK.pending.length) setTimeout(() => toast(`${GBK.pending.length} new guestbook ${GBK.pending.length > 1 ? 'entries are' : 'entry is'} waiting for your approval.`), 3000);
     setTimeout(() => { fadeEl.classList.remove('on'); setTimeout(() => { transition = 0; $('#fadeTxt').textContent = ''; }, 300); }, card ? 900 : 0);
   }, 380);
@@ -5915,6 +6807,7 @@ function applySeason(s) {
 }
 function travelTo(x, z, where = 'out') {
   closePhone(); if (flight) return;
+  if (place === 'home') { toast('Step outside first, then the navi works again.'); return; }
   if ((place === 'hh' || place === 'ra' || place === 'museum') && where !== (place === 'museum' ? 'hh' : place)) { toast(place !== 'ra' ? 'You are in Hamburg! Fly home from the Elbe Airstrip first.' : 'You are in Raja Ampat! Fly home from the jetty first.'); return; }
   if (seat) standUp();
   if (place === 'apt' && where === 'hh') { goPlace('hh', {x, z}, '🛗  Down to the ground floor …'); return; }
@@ -5995,10 +6888,14 @@ function updateNpc(n, dt) {
   else if (anim === 'wipe' && !busyN) { r.armR.rotation.set(-1.15 + Math.sin(t * 5) * 0.12, 0, -0.35 + Math.cos(t * 5) * 0.2); r.armL.rotation.set(-1.0, 0, 0.35); r.head.rotation.x = 0.15; }
   else if (anim === 'pour' && !busyN) { const k = Math.max(0, Math.sin(t * 1.3)); r.armR.rotation.set(-1.2, 0, -0.2 - k * 0.5); n.props.bottle.rotation.z = k * 1.4; r.head.rotation.x = 0.2; }
   else if (anim === 'grill' && !busyN) { r.armR.rotation.set(-1.0 - Math.max(0, Math.sin(t * 4)) * 0.6, 0, -0.2); r.armL.rotation.set(-0.4, 0, 0.3); }
+  else if (anim === 'pullup' && !busyN) { const k = (Math.sin(t * 2.4 + n.phase) + 1) / 2; r.armL.rotation.set(-3.05 + k * 0.5, 0, 0.3); r.armR.rotation.set(-3.05 + k * 0.5, 0, -0.3); r.legL.rotation.x = r.legR.rotation.x = -0.6; rootY += 0.3 + k * 0.42; }
+  else if (anim === 'squat' && !busyN) { const k = (Math.sin(t * 2.2 + n.phase) + 1) / 2; r.legL.rotation.x = r.legR.rotation.x = -k * 1.3; rootY -= k * 0.3; r.rig.rotation.x = k * 0.4; r.armL.rotation.x = r.armR.rotation.x = -1.5; }
+  else if (anim === 'pushup' && !busyN) { const k = (Math.sin(t * 2.6 + n.phase) + 1) / 2; r.armL.rotation.set(-1.45 - k * 0.5, 0, 0.25); r.armR.rotation.set(-1.45 - k * 0.5, 0, -0.25); rootY += 0.22 + k * 0.16; }
   if (n.waveT > 0 && !seated && !lying) { n.waveT -= dt; r.armR.rotation.x = 0; r.armR.rotation.z = -2.55 + Math.sin(t * 14) * 0.35; } else if (n.waveT > 0) n.waveT -= dt;
   r.head.rotation.y = (seated || lying) && nearP ? Math.max(-0.9, Math.min(0.9, Math.atan2(P.x - n.x, P.z - n.z) - n.yaw)) : 0;
   r.head.rotation.z = n.talkT > 0 ? Math.sin(t * 9) * 0.06 : 0;
   if (lying) { n.g.rotation.set(-Math.PI / 2, Math.PI / 2, 0); rootY = hAt(n.x, n.z) + 1.12 + Math.sin(t * 1.3) * 0.03; r.armL.rotation.set(0, 0, 0.15); r.armR.rotation.set(0, 0, -0.15); r.legL.rotation.x = r.legR.rotation.x = 0; }
+  else if (anim === 'pushup' && !busyN) n.g.rotation.set(Math.PI / 2 - 0.15, n.yaw, 0);
   else n.g.rotation.set(0, n.yaw, 0);
   n.g.position.set(n.x, rootY, n.z);
   n.blink -= dt; r.eyes.forEach(e => { e.scale.y = n.blink < 0.12 || (lying && !busyN) ? 0.12 : 1; }); if (n.blink < 0) n.blink = 2.5 + Math.random() * 3;
@@ -6025,6 +6922,7 @@ function update(dt) {
   if (!busy) {
     ix = (K.right ? 1 : 0) - (K.left ? 1 : 0) + stick.x; iz = (K.down ? 1 : 0) - (K.up ? 1 : 0) + stick.y;
     const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
+    if (camYaw) { const c = Math.cos(camYaw), s = Math.sin(camYaw), rx = ix * c + iz * s; iz = -ix * s + iz * c; ix = rx; } // Steuerung folgt der Kamera
   }
   const run = K.run || stick.m > 0.97, sp = riding ? (run ? 10 : 7) : swimming ? (run ? 3.0 : 2.4) : (run ? 5.6 : 3.0), ice = onIce(), acc = 1 - Math.exp(-dt * (ice ? 1.4 : 12));
   if (ice && !iceShown && Math.hypot(vel.x, vel.z) > 1) { iceShown = true; toast('Wheee! The pond is frozen. Time to slide!'); }
@@ -6038,6 +6936,7 @@ function update(dt) {
     else if (place === 'museum') resolve(P, 0.42, musCols, MUSB);
     else if (place === 'hh') resolve(P, 0.42, hhCols.concat(HH_NPCS.filter(n => !n.inside).map(n => ({x: n.x, z: n.z, r: 0.45}))), HHB);
     else if (place === 'apt') resolve(P, 0.42, aptCols, APTB);
+    else if (place === 'home') resolve(P, 0.42, homeCols(), homeBounds());
     else if (place === 'ra') resolve(P, 0.42, raCols.concat(py > 0.5 ? raDeckCols : [], flight ? [] : [{x: plane.position.x, z: plane.position.z, r: 1.5}], RA_NPCS.filter(n => !n.inside && !n.noTalk).map(n => ({x: n.x, z: n.z, r: 0.45}))), RAB);
     else resolve(P, riding ? 0.55 : 0.42, colsOut.concat(season === 'winter' ? [] : [POND_COL], cows.map(c => ({x: c.x + Math.sin(c.yaw) * 0.3, z: c.z + Math.cos(c.yaw) * 0.3, r: 0.7})), stacks.map(st => ({x: st.x, z: st.z, r: 0.5})), NPCS.filter(n => !n.inside && !(n.state === 'do' && n.act && n.act.anim === 'hammock')).map(n => ({x: n.x, z: n.z, r: 0.45}))), OB);
     const fl = groundAt(P.x, P.z, py);
@@ -6122,7 +7021,7 @@ function update(dt) {
   const na = availableAction();
   if (na !== curAct) {
     curAct = na; promptEl.hidden = !na; actB.classList.toggle('on', !!na);
-    if (na) promptEl.textContent = (isTouch ? 'Tap Go!: ' : 'Press F: ') + (na.startsWith('talk:') ? `talk to ${npcList()[+na.slice(5)].name}` : na.startsWith('knock:') ? `knock at ${npcList()[+na.slice(6)].name}'s door` : XACT[na] ? xLabel(na) : ACT_LABEL[na]);
+    if (na) promptEl.textContent = (isTouch ? 'Tap Go!: ' : 'Press F: ') + (na.startsWith('talk:') ? `talk to ${npcList()[+na.slice(5)].name}` : na.startsWith('knock:') ? (npcHome(npcList()[+na.slice(6)]) ? `go inside: ${HOMES[npcHome(npcList()[+na.slice(6)])].title}` : `knock at ${npcList()[+na.slice(6)].name}'s door`) : XACT[na] ? xLabel(na) : ACT_LABEL[na]);
   }
   puffTimer -= dt;
   if (onGround && speed > 4.3 && puffTimer < 0) { puffTimer = 0.11; puff(P.x - vel.x * 0.06, P.z - vel.z * 0.06, py); }
@@ -6138,7 +7037,7 @@ function update(dt) {
   hemi.color.copy(toC(mixc(env.mid, [255, 244, 230], 0.55))); hemi.groundColor.copy(toC(mixc([40, 30, 40], [110, 90, 70], day)));
   hemi.intensity = 0.3 + 0.5 * day;
   sun.color.copy(env.el > 0 ? toC(mixc(hx('#ffb070'), hx('#fff4e0'), smooth(2, 20, env.el))) : toC(hx('#9fb4ff')));
-  if (place === 'in' || place === 'museum' || place === 'apt') {
+  if (place === 'in' || place === 'museum' || place === 'apt' || place === 'home') {
     const yo = place === 'in' && level ? Y2 : 0; sun.position.set(4, 11 + yo, 7); sun.target.position.set(0, yo, 0); sun.intensity = 0.12 + 0.55 * day;
     winLight.intensity = 0.35 * day; winLight.color.copy(toC(env.hor));
   } else {
@@ -6258,14 +7157,16 @@ function update(dt) {
 
   updateWorld(dt);
   // Kamera
-  const tgt = place === 'apt' ? {y: 11, z: 13.5, look: 1.0, fx: 0.75, fz: 0.5, lz: 1.5} : place === 'ra' ? (swimming && py < SURF - 0.3 ? {y: 2.4, z: 7.5, look: 0.6, fx: 1, fz: 1, lz: 1.4} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : place === 'museum' ? {y: 11, z: 14.5, look: 1.0, fx: 0.8, fz: 0.55, lz: 1.5} : place === 'hh' ? {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5} : place === 'out' ? (inBarn() ? {y: 6.2, z: 9.5, look: 1.1, fx: 1, fz: 1, lz: 2.2} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : level ? {y: 6.2, z: 12, look: 1.6, fx: 0.5, fz: 0.45, lz: 0.6} : {y: 9.2, z: 10.6, look: 0.6, fx: camera.aspect < 1 ? 0.9 : 0.5, fz: 0.45, lz: 0.6};
+  const tgt = place === 'home' ? {y: 8.6, z: 9.6, look: 0.8, fx: 0.55, fz: 0.4, lz: 1.2} : place === 'apt' ? {y: 11, z: 13.5, look: 1.0, fx: 0.75, fz: 0.5, lz: 1.5} : place === 'ra' ? (swimming && py < SURF - 0.3 ? {y: 2.4, z: 7.5, look: 0.6, fx: 1, fz: 1, lz: 1.4} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : place === 'museum' ? {y: 11, z: 14.5, look: 1.0, fx: 0.8, fz: 0.55, lz: 1.5} : place === 'hh' ? {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5} : place === 'out' ? (inBarn() ? {y: 6.2, z: 9.5, look: 1.1, fx: 1, fz: 1, lz: 2.2} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : level ? {y: 6.2, z: 12, look: 1.6, fx: 0.5, fz: 0.45, lz: 0.6} : {y: 9.2, z: 10.6, look: 0.6, fx: camera.aspect < 1 ? 0.9 : 0.5, fz: 0.45, lz: 0.6};
   const ck = 1 - Math.exp(-dt * 4);
   camOff.y += (tgt.y - camOff.y) * ck; camOff.z += (tgt.z - camOff.z) * ck; camOff.look += (tgt.look - camOff.look) * ck;
   camT.x += (P.x * tgt.fx - camT.x) * ck; camT.z += (P.z * tgt.fz - camT.z) * ck; camT.y += (floorY - camT.y) * ck;
   const zz = zoom * (camera.aspect < 1 ? 1.15 : 1);
   if (seat && SEATS[seat].cam) lastSeatCam = SEATS[seat].cam;
   seatBlend += ((seat && SEATS[seat].cam ? 1 : 0) - seatBlend) * Math.min(1, dt * 2.5);
-  let cx = camT.x, cy = camT.y + camOff.y * zz, cz = camT.z + camOff.z * zz, lx = camT.x, ly = camT.y + camOff.look, lz = camT.z - tgt.lz;
+  { let dy = (place === 'ra' && !flight ? raCamYaw() : 0) - camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); camYaw += dy * (1 - Math.exp(-dt * 2.2)); if (Math.abs(camYaw) < 1e-4) camYaw = 0; }
+  const cyS = Math.sin(camYaw), cyC = Math.cos(camYaw);
+  let cx = camT.x + cyS * camOff.z * zz, cy = camT.y + camOff.y * zz, cz = camT.z + cyC * camOff.z * zz, lx = camT.x - cyS * tgt.lz, ly = camT.y + camOff.look, lz = camT.z - cyC * tgt.lz;
   if (seatBlend > 0.001) {
     const b = smooth(0, 1, seatBlend);
     const sc = lastSeatCam; cx = lerpA(cx, sc[0], b); cy = lerpA(cy, sc[1], b); cz = lerpA(cz, sc[2], b); lx = lerpA(lx, sc[3], b); ly = lerpA(ly, sc[4], b); lz = lerpA(lz, sc[5], b);
@@ -6276,7 +7177,7 @@ function update(dt) {
 
   // Ton
   const barD = Math.hypot(P.x - BARX, P.z + 1.5);
-  setGain('music', !musicOn ? 0 : place === 'in' ? (level === 0 ? 0.9 : 0.55) : place === 'museum' ? 0.35 : place === 'apt' ? 0.6 : place === 'out' && barD < 14 ? 0.4 * (1 - barD / 14) : 0);
+  setGain('music', !musicOn ? 0 : place === 'home' ? 0.3 : place === 'in' ? (level === 0 ? 0.9 : 0.55) : place === 'museum' ? 0.35 : place === 'apt' ? 0.6 : place === 'out' && barD < 14 ? 0.4 * (1 - barD / 14) : 0);
   if (musicOn && place === 'in') platter.rotation.y -= dt * 3.5;
   setGain('rain', rainVis > 0.05 && (season !== 'winter' || place === 'ra') && !uwNow ? (isOutside() ? 0.28 : place === 'museum' ? 0.06 : level ? 0.24 : 0.13) * rainVis : 0);
   const gustA = season === 'autumn' ? 0.25 * Math.max(0, Math.sin(t * 0.37) + Math.sin(t * 0.83 + 1)) : 0;

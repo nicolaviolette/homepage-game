@@ -97,6 +97,8 @@ function buildChar(L) {
     add(new THREE.SphereGeometry(0.64, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), L.hair, 0, 0, 0, head).rotation.x = -0.5;
     const fringe = add(sph(1, 20), L.hair, 0, 0.36, 0.44, head); fringe.scale.set(0.46, 0.14, 0.22); fringe.rotation.x = -0.6;
     if (L.bun) { add(sph(0.24, 16), L.hair, 0, 0.62, -0.26, head); add(new THREE.TorusGeometry(0.13, 0.035, 6, 16), '#3f8f6a', 0, 0.5, -0.2, head).rotation.x = Math.PI / 2 - 0.6; }
+    if (L.headband) add(new THREE.TorusGeometry(0.6, 0.045, 8, 28), L.headband, 0, 0.3, 0, head, false).rotation.x = Math.PI / 2 - 0.15;
+    if (L.pony) { const pt = new THREE.Group(); pt.position.set(0, 0.45, -0.5); pt.rotation.x = 0.5; head.add(pt); add(sph(1, 12), L.hair, 0, -0.25, -0.08, pt).scale.set(0.15, 0.36, 0.15); add(new THREE.TorusGeometry(0.08, 0.03, 6, 12), L.headband || '#e2453a', 0, 0.02, 0, pt, false).rotation.x = Math.PI / 2; }
     if (L.straw) {
       const sh = new THREE.Group(); sh.position.y = 0.02; sh.rotation.x = -0.14; head.add(sh);
       add(cyl(0.5, 0.56, 0.34, 28), '#e8c870', 0, 0.62, 0, sh); add(cyl(0.5, 0.5, 0.02, 28), '#dcb85e', 0, 0.8, 0, sh, false);

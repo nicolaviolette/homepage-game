@@ -35,7 +35,7 @@ function buildMapBase() {
   g.strokeStyle = '#3a2414'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(sx0), Z(sz0) - 7); g.lineTo(X(sx0), Z(sz0) + 6); g.moveTo(X(sx0) - 4, Z(sz0) - 3); g.lineTo(X(sx0) + 4, Z(sz0) - 3); g.stroke();
 }
 buildMapBase();
-const NPCCOL = {Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Mila: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
+const NPCCOL = {Hannah: '#ff6a4a', Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Sarah: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
 let naviView = null;
 function fitCanvas(c) { const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return d; }
 function arrow(g, x, y, a, s) {
@@ -92,6 +92,7 @@ function drawNavi() {
   if (place === 'museum') { naviView = null; drawMusPlan(g, w, h); return; }
   if (place === 'hh') { drawHHMap(g, w, h); return; }
   if (place === 'apt') { naviView = null; drawAptPlan(g, w, h); return; }
+  if (place === 'home') { naviView = null; drawHomePlan(g, w, h); return; }
   if (place === 'ra') { drawRAMap(g, w, h); return; }
   const vw = naviZoom, vh = vw * h / w, ww = MAPW.x1 - MAPW.x0, wh = MAPW.z1 - MAPW.z0;
   const x0 = vw >= ww ? MAPW.x0 - (vw - ww) / 2 : Math.max(MAPW.x0, Math.min(MAPW.x1 - vw, P.x - vw / 2));
@@ -137,7 +138,7 @@ function drawHHMap(g, w, h) {
   arrow(g, X(P.x), Z(P.z), Math.atan2(Math.sin(yaw), -Math.cos(yaw)), Math.max(6, s * 1.6));
 }
 
-const RAV = {x0: -60, z0: -30, w: 120, h: 80};
+const RAV = {x0: -64, z0: -52, w: 128, h: 100};
 function drawRAMap(g, w, h) {
   RAV.h = RAV.w * h / w; RAV.z0 = 12 - RAV.h / 2;
   const s = w / RAV.w, X = x => (x - RAV.x0) * s, Z = z => (z - RAV.z0) * s;

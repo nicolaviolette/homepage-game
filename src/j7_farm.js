@@ -283,4 +283,13 @@ XACT.petpig = { where: 'out', label: () => { const p = nearPig(); return p ? `sc
     if (A.t > 1.6) { action = null; toast(p.piglet ? `${p.name} squeaks happily and wiggles its curly tail.` : `${p.name} grunts with pleasure and leans against the fence.`); }
   }}; } };
 
-function updateFarm(dt) { updatePigs(dt); updateMudDrops(dt); }
+// Sarah kümmert sich um die Hühner: beim Füttern fliegt Körnerfutter ins Gehege, beim Nest sammelt sie die Eier ein
+function updateSarah() {
+  const sa = NPCS.find(n => n.name === 'Sarah'); if (!sa) return;
+  const id = sa.state === 'do' && sa.act ? sa.act.id : '';
+  if (id !== sa.lastChick) { sa.lastChick = id; sa.chickDone = false; }
+  if (sa.chickDone) return;
+  if (id === 'hens' || id === 'hens2') { sa.chickDone = true; grains.forEach(g => { g.on = true; g.x = Math.max(RUN.x0 + 0.3, Math.min(RUN.x1 - 0.3, sa.x + (Math.random() - 0.5) * 2.4)); g.z = RUN.z1 - 0.4 - Math.random() * 1.6; g.m.position.set(g.x, hAt(g.x, g.z) + 0.02, g.z); }); if (place === 'out' && Math.hypot(P.x - sa.x, P.z - sa.z) < 14) SFX.cluck(vol(sa.x, sa.z, 14, 0.08)); }
+  if (id === 'eggs' && sa.t < 4) { sa.chickDone = true; if (eggN > 0) { eggN = 0; if (Math.hypot(P.x - sa.x, P.z - sa.z) < 6) say('Sarah', 'Fresh eggs for the basket!', sa.voice); } }
+}
+function updateFarm(dt) { updatePigs(dt); updateMudDrops(dt); updateSarah(); }

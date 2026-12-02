@@ -4,7 +4,7 @@
    ===================================================================== */
 function setPlace(to) {
   place = to;
-  interior.visible = to === 'in'; outG.visible = to === 'out'; musG.visible = to === 'museum'; hhG.visible = to === 'hh'; raG.visible = to === 'ra'; aptG.visible = to === 'apt';
+  interior.visible = to === 'in'; outG.visible = to === 'out'; musG.visible = to === 'museum'; hhG.visible = to === 'hh'; raG.visible = to === 'ra'; aptG.visible = to === 'apt'; homeG.visible = to === 'home'; if (to !== 'home') homeRoomsOff();
   if (to === 'apt') drawHarbourView(); // Elbblick sofort da, nicht erst nach dem nächsten Himmels-Update
   skyG.visible = to === 'out' || to === 'hh' || to === 'ra';
   scene.fog = skyG.visible ? fog : null; scene.background = null; uwNow = false;

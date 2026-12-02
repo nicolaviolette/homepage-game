@@ -193,7 +193,7 @@ function chalet(o) {
 }
 const myHut = chalet({x: 0, z: -4.2, w: 9, d: 7, shutter: '#3f8f5a', name: 'My Hut', chimney: -3});
 const toniHut = chalet({x: 24, z: -3.6, w: 7, d: 6, shutter: '#2f5f9a', name: 'Toni', chimney: 2});
-const milaHut = chalet({x: 37, z: -3.6, w: 7, d: 6, shutter: '#8a63c9', name: 'Mila', chimney: -2});
+const milaHut = chalet({x: 37, z: -3.6, w: 7, d: 6, shutter: '#8a63c9', name: 'Sarah', chimney: -2});
 const jonasHut = chalet({x: 50, z: -3.6, w: 7, d: 6, shutter: '#d9a52f', name: 'Jonas', chimney: 2});
 // Bank vor meiner Hütte
 function bench(x, z, ry = 0) {
@@ -386,10 +386,10 @@ makeNpc({
     mail: ['A letter from my grandma!', 'Just adverts again …'],
     view: ['You can see all the way down the valley.', 'Gorgeous up here, isn\'t it?']
   },
-  general: () => genLines().concat(['Hanno up the slope has the happiest pigs in the Alps.', 'The cows are called Berta, Lotte and Resi.', 'There is always such cosy music at your place.', 'Is Mila painting the mountains again?', 'Rosa\'s Kaiserschmarrn is the best in the valley.', 'The chickens lay the best eggs when you feed them.'])
+  general: () => genLines().concat(['Hanno up the slope has the happiest pigs in the Alps.', 'The cows are called Berta, Lotte and Resi.', 'There is always such cosy music at your place.', 'Is Sarah painting the mountains again?', 'Rosa\'s Kaiserschmarrn is the best in the valley.', 'The chickens lay the best eggs when you feed them.'])
 });
 
-// Mila: Staffelei, Yoga, Hängematte
+// Sarah: Hühner, Staffelei, Yoga, Hängematte
 const paintCanvas = canvasOnly(128, 96, (g, w, h) => {
   g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h);
   const gr = g.createLinearGradient(0, 0, 0, 60); gr.addColorStop(0, '#9fc8ef'); gr.addColorStop(1, '#f6d6c6'); g.fillStyle = gr; g.fillRect(6, 6, w - 12, 60);
@@ -410,9 +410,12 @@ add(sph(1, 20), texMat(texFrom(hamCanvas, 1, 1)), 43.5, 0.82, -2.6, outG).scale.
 link([41.6, 1.3, -2.6], [42.2, 0.9, -2.6], 0.012, '#e8d8b0', outG); link([45.4, 1.3, -2.6], [44.8, 0.9, -2.6], 0.012, '#e8d8b0', outG);
 colsOut.push({x0: 42, x1: 45, z0: -3.0, z1: -2.2});
 makeNpc({
-  name: 'Mila', look: LOOK_MILA, hut: milaHut, yard: {x: 37, z: 1.7}, voice: [620, 320],
-  props: [['brush', mkBrush, [0, -0.28, 0.06]]],
+  name: 'Sarah', look: LOOK_MILA, hut: milaHut, yard: {x: 37, z: 1.7}, voice: [620, 320],
+  props: [['brush', mkBrush, [0, -0.28, 0.06]], ['bowl', g => { add(cyl(0.15, 0.09, 0.09, 12), '#d9a52f', 0, 0, 0.12, g); add(cyl(0.13, 0.13, 0.02, 12), '#e8c35a', 0, 0.04, 0.12, g, false); }, [0, -0.3, 0.06]]],
   acts: [
+    {id: 'hens', x: -9.4, z: -0.95, yaw: Math.PI, dur: [10, 14], prop: 'bowl', anim: 'feed', via: [[20, 4.6], [5, 4.2], [-6, 0.6]]},
+    {id: 'eggs', x: -5.85, z: -4.05, yaw: -Math.PI / 2, dur: [7, 10], anim: 'wipe', via: [[20, 4.6], [5, 4.2], [-5.4, 0.2], [-5.6, -2.6]]},
+    {id: 'hens2', x: -11.0, z: -0.95, yaw: Math.PI, dur: [9, 12], prop: 'bowl', anim: 'feed', via: [[20, 4.6], [5, 4.2], [-8, 0.6]]},
     {id: 'paint', x: 33.6, z: 1.8, yaw: Math.PI, dur: [10, 15], prop: 'brush', anim: 'paint'},
     {id: 'yoga', x: 40.3, z: 1.9, yaw: 0, dur: [10, 14], anim: 'yoga'},
     {id: 'hammock', x: 44.4, z: -2.6, yaw: Math.PI / 2, dur: [12, 18], anim: 'hammock', via: [[41.5, 0.8]]},
@@ -420,14 +423,17 @@ makeNpc({
     {id: 'inside', x: 37, z: 0.05, yaw: Math.PI, dur: [10, 16], inside: true}
   ],
   greet: h => h < 11 ? 'Good morning, sunshine!' : h < 18 ? 'Hi there!' : 'Lovely evening, isn\'t it?',
-  intro: 'I am Mila, I live next to Toni.',
+  intro: 'I am Sarah, I live next to Toni. And I look after the chickens!',
   lines: {
+    hens: ['Tock tock tock! Breakfast, ladies!', 'Gisela, leave some for the others!', 'Happy chickens lay the best eggs.'],
+    hens2: ['Trudi always comes last. She is a thinker.', 'Gustav, you are a rooster, not a bodyguard!'],
+    eggs: ['Four eggs today! Rosa will bake a cake.', 'Still warm! Want one?', 'Shhh, Elsa is still sitting on hers.'],
     paint: ['I am painting the mountains. Not easy, they are so big!', 'Blue or purple for the sky? I will take both.'],
     yoga: ['Don\'t forget to breathe …', 'Tree pose is my favourite.'],
     hammock: ['Shhh … I am chilling.', 'Just five more minutes …'],
     view: ['The light is perfect for painting right now.', 'I could look at the mountains forever.']
   },
-  general: () => genLines().concat(['Have you seen the bees on the cow meadow?', 'I bet Jonas is about to grill again.', 'Come along to yoga some time!', 'Mochi is shy at first, but she loves cuddles.', 'Have you tried sliding on the frozen pond in winter?'])
+  general: () => genLines().concat(['My chickens are Gisela, Hilde, Trudi, Elsa, Paula and Gustav the rooster.', 'I check on the chickens every few hours. They are like family.', 'If you find eggs in the nest box, take them! Rosa buys them for her strudel.', 'I bet Jonas is about to grill again.', 'Come along to yoga some time!', 'Mochi is shy at first, but she loves cuddles.', 'Have you tried sliding on the frozen pond in winter?'])
 });
 
 // Jonas: Grill, Gitarre, Joggen

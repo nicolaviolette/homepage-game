@@ -40,6 +40,7 @@ let puffI = 0, puffTimer = 0;
 function puff(x, z, y) { const p = puffs[puffI++ % puffs.length]; p.life = 0.5; p.m.visible = true; p.m.position.set(x + (Math.random() - .5) * .2, y + 0.08, z + (Math.random() - .5) * .2); }
 
 const P = {x: 0, z: 2.6}, vel = {x: 0, z: 0}, camT = {x: 0, y: 0, z: 1}, camOff = {y: 9.2, z: 10.6, look: 0.6};
+let camYaw = 0; // Kamera dreht sich auf Raja Ampat um die Insel mit
 let place = 'in', level = 0, floorY = 0, py = 0, vy = 0, onGround = true, yaw = Math.PI, phase = 0, squash = 0, blinkT = 2.5, blinking = 0, t = 0;
 let fireBoost = 0, plantJoy = 0, waterings = 0;
 const myCan = new THREE.Group(); ch.armR.add(myCan); myCan.position.set(0, -0.3, 0.12); myCan.visible = false;
@@ -71,6 +72,7 @@ const groundAt = (x, z, y) => place === 'in' ? groundIn(x, z, y) : place === 'ou
 let iceShown = false;
 const ACT_LABEL = {snowball: 'roll a snowball', snowtop: 'put a ball on top', records: 'open the playlist at the record player', water: 'water the plant', stoke: 'open the stove and add wood', sofa: 'sit on the sofa', desk: 'sit at the desk', bed: 'snuggle into bed', stand: 'get up', takebike: 'take your gravel bike outside', ride: 'get on the bike', dismount: 'get off', climb: 'climb the bouldering wall', pole: 'spin on the pole'};
 const npcList = () => place === 'hh' ? HH_NPCS : place === 'ra' ? RA_NPCS : place === 'out' ? NPCS : [];
+const npcHome = n => n && HOME_OF[n.name];
 function npcTalkKnock() {
   const L = npcList();
   for (let i = 0; i < L.length; i++) { const n = L[i]; if (!n.inside && !n.noTalk && Math.hypot(P.x - n.x, P.z - n.z) < 2.6) return 'talk:' + i; }
@@ -98,6 +100,7 @@ function availableAction() {
     if (Math.hypot(P.x - PX, P.z - PZ) < 1.3) return 'pole';
     return null;
   }
+  if (place === 'home') { if (seat) return xAvail('seat') || 'stand'; return xAvail('home'); }
   if (place === 'museum' || place === 'hh' || place === 'ra' || place === 'apt') { if (seat) return xAvail('seat') || 'stand'; return xAvail(place) || (swimming ? null : npcTalkKnock()); }
   if (seat) return xAvail('seat') || 'stand';
   if (!riding) { const xo = xAvail('out'); if (xo) return xo; }
@@ -125,6 +128,7 @@ function doAction() {
   if (curAct === 'takebike') { bikeState = 'parked'; bike.visible = false; Object.assign(parkB, {x: 3.3, z: 0.3, yaw: Math.PI / 2}); placeOutBike(); toast('Your gravel bike is now outside your door!'); return; }
   if (curAct === 'ride') { riding = true; bikeState = 'riding'; P.x = parkB.x; P.z = parkB.z; yaw = parkB.yaw; toast('Off you go! E rings the bell, F to get off'); return; }
   if (curAct === 'dismount') { dismount(); return; }
+  if (curAct.startsWith('knock:') && npcHome(npcList()[+curAct.slice(6)])) { enterHome(npcHome(npcList()[+curAct.slice(6)])); return; }
   if (curAct.startsWith('knock:')) { const n = npcList()[+curAct.slice(6)]; if (n.inside) { n.t = Math.min(n.t, 1.2); toast(`Knock, knock … ${n.name} is coming out!`); } else toast(`${n.name} is out and about right now.`); return; }
   action = {type: curAct, t: 0, a0: Math.atan2(P.x - PX, P.z - PZ), x: Math.max(-4.0, Math.min(-1.2, P.x))};
   vel.x = vel.z = 0;
@@ -248,8 +252,8 @@ function talkTo(n) {
   n.lastLine = line; n.talkT = 4.5; bubbleNpc = n; say(n.name, line, n.voice);
 }
 const PLACE_MSG = {out: 'Left to the summit, right to the neighbours', in: 'The stairs at the back right lead to the hobby room', museum: 'Welcome to the Mountain Museum!', apt: 'Home sweet Hamburg home! Look at that view of the Elbe.'};
-const CAM_F = {out: [1, 1], hh: [1, 1], ra: [1, 1], museum: [0.8, 0.55], apt: [0.75, 0.5], in: [0.5, 0.45]};
-const CAM_O = {out: {y: 6.5, z: 12.5, look: 1.2}, hh: {y: 6.5, z: 12.5, look: 1.2}, ra: {y: 6.5, z: 12.5, look: 1.2}, museum: {y: 11, z: 14.5, look: 1.0}, apt: {y: 11, z: 13.5, look: 1.0}, in: {y: 9.2, z: 10.6, look: 0.6}};
+const CAM_F = {out: [1, 1], hh: [1, 1], ra: [1, 1], museum: [0.8, 0.55], apt: [0.75, 0.5], in: [0.5, 0.45], home: [0.55, 0.4]};
+const CAM_O = {out: {y: 6.5, z: 12.5, look: 1.2}, hh: {y: 6.5, z: 12.5, look: 1.2}, ra: {y: 6.5, z: 12.5, look: 1.2}, museum: {y: 11, z: 14.5, look: 1.0}, apt: {y: 11, z: 13.5, look: 1.0}, in: {y: 9.2, z: 10.6, look: 0.6}, home: {y: 8.6, z: 9.6, look: 0.8}};
 function goPlace(to, at, card) {
   if (transition || flight) return;
   transition = 1; fadeEl.classList.add('on'); for (const k in K) K[k] = false;
@@ -263,11 +267,14 @@ function goPlace(to, at, card) {
     else if (to === 'museum') { P.x = 0; P.z = 5.8; yaw = Math.PI; py = 0; level = 0; }
     else if (to === 'hh') { P.x = at ? at.x : TOWER.x; P.z = at ? at.z : -1.4; yaw = 0; py = 0; }
     else if (to === 'apt') { P.x = APT_IN.x; P.z = APT_IN.z; yaw = Math.PI / 2; py = 0; level = 0; aptDoorT = 1.6; }
+    else if (to === 'home') { const H = HOMES[curHome]; P.x = H.doorX || 0; P.z = H.d / 2 - 1.1; yaw = Math.PI; py = 0; level = 0; }
+    else if (to === 'ra') { P.x = at ? at.x : RA_PARK.ex; P.z = at ? at.z : RA_PARK.ez; yaw = 0; py = raGround(P.x, P.z, 1); }
     else { P.x = 0; P.z = 3.7; yaw = Math.PI; py = 0; level = 0; }
-    vel.x = vel.z = 0; onGround = true; floorY = py; action = null;
+    vel.x = vel.z = 0; onGround = true; floorY = py; action = null; camYaw = to === 'ra' ? raCamYaw() : 0;
     const f = CAM_F[to] || [1, 1]; camT.x = P.x * f[0]; camT.z = P.z * f[1]; camT.y = py; Object.assign(camOff, CAM_O[to] || CAM_O.out);
     bubbleEl.hidden = true;
-    if (PLACE_MSG[to] && !(to === 'out' && from !== 'in')) toast(PLACE_MSG[to]);
+    if (to === 'home') toast(HOMES[curHome].hello());
+    else if (PLACE_MSG[to] && !(to === 'out' && from !== 'in')) toast(PLACE_MSG[to]);
     if (to === 'museum' && GBK.owner && GBK.pending.length) setTimeout(() => toast(`${GBK.pending.length} new guestbook ${GBK.pending.length > 1 ? 'entries are' : 'entry is'} waiting for your approval.`), 3000);
     setTimeout(() => { fadeEl.classList.remove('on'); setTimeout(() => { transition = 0; $('#fadeTxt').textContent = ''; }, 300); }, card ? 900 : 0);
   }, 380);
@@ -287,6 +294,7 @@ function applySeason(s) {
 }
 function travelTo(x, z, where = 'out') {
   closePhone(); if (flight) return;
+  if (place === 'home') { toast('Step outside first, then the navi works again.'); return; }
   if ((place === 'hh' || place === 'ra' || place === 'museum') && where !== (place === 'museum' ? 'hh' : place)) { toast(place !== 'ra' ? 'You are in Hamburg! Fly home from the Elbe Airstrip first.' : 'You are in Raja Ampat! Fly home from the jetty first.'); return; }
   if (seat) standUp();
   if (place === 'apt' && where === 'hh') { goPlace('hh', {x, z}, '🛗  Down to the ground floor …'); return; }
@@ -367,10 +375,14 @@ function updateNpc(n, dt) {
   else if (anim === 'wipe' && !busyN) { r.armR.rotation.set(-1.15 + Math.sin(t * 5) * 0.12, 0, -0.35 + Math.cos(t * 5) * 0.2); r.armL.rotation.set(-1.0, 0, 0.35); r.head.rotation.x = 0.15; }
   else if (anim === 'pour' && !busyN) { const k = Math.max(0, Math.sin(t * 1.3)); r.armR.rotation.set(-1.2, 0, -0.2 - k * 0.5); n.props.bottle.rotation.z = k * 1.4; r.head.rotation.x = 0.2; }
   else if (anim === 'grill' && !busyN) { r.armR.rotation.set(-1.0 - Math.max(0, Math.sin(t * 4)) * 0.6, 0, -0.2); r.armL.rotation.set(-0.4, 0, 0.3); }
+  else if (anim === 'pullup' && !busyN) { const k = (Math.sin(t * 2.4 + n.phase) + 1) / 2; r.armL.rotation.set(-3.05 + k * 0.5, 0, 0.3); r.armR.rotation.set(-3.05 + k * 0.5, 0, -0.3); r.legL.rotation.x = r.legR.rotation.x = -0.6; rootY += 0.3 + k * 0.42; }
+  else if (anim === 'squat' && !busyN) { const k = (Math.sin(t * 2.2 + n.phase) + 1) / 2; r.legL.rotation.x = r.legR.rotation.x = -k * 1.3; rootY -= k * 0.3; r.rig.rotation.x = k * 0.4; r.armL.rotation.x = r.armR.rotation.x = -1.5; }
+  else if (anim === 'pushup' && !busyN) { const k = (Math.sin(t * 2.6 + n.phase) + 1) / 2; r.armL.rotation.set(-1.45 - k * 0.5, 0, 0.25); r.armR.rotation.set(-1.45 - k * 0.5, 0, -0.25); rootY += 0.22 + k * 0.16; }
   if (n.waveT > 0 && !seated && !lying) { n.waveT -= dt; r.armR.rotation.x = 0; r.armR.rotation.z = -2.55 + Math.sin(t * 14) * 0.35; } else if (n.waveT > 0) n.waveT -= dt;
   r.head.rotation.y = (seated || lying) && nearP ? Math.max(-0.9, Math.min(0.9, Math.atan2(P.x - n.x, P.z - n.z) - n.yaw)) : 0;
   r.head.rotation.z = n.talkT > 0 ? Math.sin(t * 9) * 0.06 : 0;
   if (lying) { n.g.rotation.set(-Math.PI / 2, Math.PI / 2, 0); rootY = hAt(n.x, n.z) + 1.12 + Math.sin(t * 1.3) * 0.03; r.armL.rotation.set(0, 0, 0.15); r.armR.rotation.set(0, 0, -0.15); r.legL.rotation.x = r.legR.rotation.x = 0; }
+  else if (anim === 'pushup' && !busyN) n.g.rotation.set(Math.PI / 2 - 0.15, n.yaw, 0);
   else n.g.rotation.set(0, n.yaw, 0);
   n.g.position.set(n.x, rootY, n.z);
   n.blink -= dt; r.eyes.forEach(e => { e.scale.y = n.blink < 0.12 || (lying && !busyN) ? 0.12 : 1; }); if (n.blink < 0) n.blink = 2.5 + Math.random() * 3;
@@ -397,6 +409,7 @@ function update(dt) {
   if (!busy) {
     ix = (K.right ? 1 : 0) - (K.left ? 1 : 0) + stick.x; iz = (K.down ? 1 : 0) - (K.up ? 1 : 0) + stick.y;
     const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
+    if (camYaw) { const c = Math.cos(camYaw), s = Math.sin(camYaw), rx = ix * c + iz * s; iz = -ix * s + iz * c; ix = rx; } // Steuerung folgt der Kamera
   }
   const run = K.run || stick.m > 0.97, sp = riding ? (run ? 10 : 7) : swimming ? (run ? 3.0 : 2.4) : (run ? 5.6 : 3.0), ice = onIce(), acc = 1 - Math.exp(-dt * (ice ? 1.4 : 12));
   if (ice && !iceShown && Math.hypot(vel.x, vel.z) > 1) { iceShown = true; toast('Wheee! The pond is frozen. Time to slide!'); }
@@ -410,6 +423,7 @@ function update(dt) {
     else if (place === 'museum') resolve(P, 0.42, musCols, MUSB);
     else if (place === 'hh') resolve(P, 0.42, hhCols.concat(HH_NPCS.filter(n => !n.inside).map(n => ({x: n.x, z: n.z, r: 0.45}))), HHB);
     else if (place === 'apt') resolve(P, 0.42, aptCols, APTB);
+    else if (place === 'home') resolve(P, 0.42, homeCols(), homeBounds());
     else if (place === 'ra') resolve(P, 0.42, raCols.concat(py > 0.5 ? raDeckCols : [], flight ? [] : [{x: plane.position.x, z: plane.position.z, r: 1.5}], RA_NPCS.filter(n => !n.inside && !n.noTalk).map(n => ({x: n.x, z: n.z, r: 0.45}))), RAB);
     else resolve(P, riding ? 0.55 : 0.42, colsOut.concat(season === 'winter' ? [] : [POND_COL], cows.map(c => ({x: c.x + Math.sin(c.yaw) * 0.3, z: c.z + Math.cos(c.yaw) * 0.3, r: 0.7})), stacks.map(st => ({x: st.x, z: st.z, r: 0.5})), NPCS.filter(n => !n.inside && !(n.state === 'do' && n.act && n.act.anim === 'hammock')).map(n => ({x: n.x, z: n.z, r: 0.45}))), OB);
     const fl = groundAt(P.x, P.z, py);
@@ -494,7 +508,7 @@ function update(dt) {
   const na = availableAction();
   if (na !== curAct) {
     curAct = na; promptEl.hidden = !na; actB.classList.toggle('on', !!na);
-    if (na) promptEl.textContent = (isTouch ? 'Tap Go!: ' : 'Press F: ') + (na.startsWith('talk:') ? `talk to ${npcList()[+na.slice(5)].name}` : na.startsWith('knock:') ? `knock at ${npcList()[+na.slice(6)].name}'s door` : XACT[na] ? xLabel(na) : ACT_LABEL[na]);
+    if (na) promptEl.textContent = (isTouch ? 'Tap Go!: ' : 'Press F: ') + (na.startsWith('talk:') ? `talk to ${npcList()[+na.slice(5)].name}` : na.startsWith('knock:') ? (npcHome(npcList()[+na.slice(6)]) ? `go inside: ${HOMES[npcHome(npcList()[+na.slice(6)])].title}` : `knock at ${npcList()[+na.slice(6)].name}'s door`) : XACT[na] ? xLabel(na) : ACT_LABEL[na]);
   }
   puffTimer -= dt;
   if (onGround && speed > 4.3 && puffTimer < 0) { puffTimer = 0.11; puff(P.x - vel.x * 0.06, P.z - vel.z * 0.06, py); }
@@ -510,7 +524,7 @@ function update(dt) {
   hemi.color.copy(toC(mixc(env.mid, [255, 244, 230], 0.55))); hemi.groundColor.copy(toC(mixc([40, 30, 40], [110, 90, 70], day)));
   hemi.intensity = 0.3 + 0.5 * day;
   sun.color.copy(env.el > 0 ? toC(mixc(hx('#ffb070'), hx('#fff4e0'), smooth(2, 20, env.el))) : toC(hx('#9fb4ff')));
-  if (place === 'in' || place === 'museum' || place === 'apt') {
+  if (place === 'in' || place === 'museum' || place === 'apt' || place === 'home') {
     const yo = place === 'in' && level ? Y2 : 0; sun.position.set(4, 11 + yo, 7); sun.target.position.set(0, yo, 0); sun.intensity = 0.12 + 0.55 * day;
     winLight.intensity = 0.35 * day; winLight.color.copy(toC(env.hor));
   } else {
@@ -630,14 +644,16 @@ function update(dt) {
 
   updateWorld(dt);
   // Kamera
-  const tgt = place === 'apt' ? {y: 11, z: 13.5, look: 1.0, fx: 0.75, fz: 0.5, lz: 1.5} : place === 'ra' ? (swimming && py < SURF - 0.3 ? {y: 2.4, z: 7.5, look: 0.6, fx: 1, fz: 1, lz: 1.4} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : place === 'museum' ? {y: 11, z: 14.5, look: 1.0, fx: 0.8, fz: 0.55, lz: 1.5} : place === 'hh' ? {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5} : place === 'out' ? (inBarn() ? {y: 6.2, z: 9.5, look: 1.1, fx: 1, fz: 1, lz: 2.2} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : level ? {y: 6.2, z: 12, look: 1.6, fx: 0.5, fz: 0.45, lz: 0.6} : {y: 9.2, z: 10.6, look: 0.6, fx: camera.aspect < 1 ? 0.9 : 0.5, fz: 0.45, lz: 0.6};
+  const tgt = place === 'home' ? {y: 8.6, z: 9.6, look: 0.8, fx: 0.55, fz: 0.4, lz: 1.2} : place === 'apt' ? {y: 11, z: 13.5, look: 1.0, fx: 0.75, fz: 0.5, lz: 1.5} : place === 'ra' ? (swimming && py < SURF - 0.3 ? {y: 2.4, z: 7.5, look: 0.6, fx: 1, fz: 1, lz: 1.4} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : place === 'museum' ? {y: 11, z: 14.5, look: 1.0, fx: 0.8, fz: 0.55, lz: 1.5} : place === 'hh' ? {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5} : place === 'out' ? (inBarn() ? {y: 6.2, z: 9.5, look: 1.1, fx: 1, fz: 1, lz: 2.2} : {y: 6.5, z: 12.5, look: 1.2, fx: 1, fz: 1, lz: 2.5}) : level ? {y: 6.2, z: 12, look: 1.6, fx: 0.5, fz: 0.45, lz: 0.6} : {y: 9.2, z: 10.6, look: 0.6, fx: camera.aspect < 1 ? 0.9 : 0.5, fz: 0.45, lz: 0.6};
   const ck = 1 - Math.exp(-dt * 4);
   camOff.y += (tgt.y - camOff.y) * ck; camOff.z += (tgt.z - camOff.z) * ck; camOff.look += (tgt.look - camOff.look) * ck;
   camT.x += (P.x * tgt.fx - camT.x) * ck; camT.z += (P.z * tgt.fz - camT.z) * ck; camT.y += (floorY - camT.y) * ck;
   const zz = zoom * (camera.aspect < 1 ? 1.15 : 1);
   if (seat && SEATS[seat].cam) lastSeatCam = SEATS[seat].cam;
   seatBlend += ((seat && SEATS[seat].cam ? 1 : 0) - seatBlend) * Math.min(1, dt * 2.5);
-  let cx = camT.x, cy = camT.y + camOff.y * zz, cz = camT.z + camOff.z * zz, lx = camT.x, ly = camT.y + camOff.look, lz = camT.z - tgt.lz;
+  { let dy = (place === 'ra' && !flight ? raCamYaw() : 0) - camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); camYaw += dy * (1 - Math.exp(-dt * 2.2)); if (Math.abs(camYaw) < 1e-4) camYaw = 0; }
+  const cyS = Math.sin(camYaw), cyC = Math.cos(camYaw);
+  let cx = camT.x + cyS * camOff.z * zz, cy = camT.y + camOff.y * zz, cz = camT.z + cyC * camOff.z * zz, lx = camT.x - cyS * tgt.lz, ly = camT.y + camOff.look, lz = camT.z - cyC * tgt.lz;
   if (seatBlend > 0.001) {
     const b = smooth(0, 1, seatBlend);
     const sc = lastSeatCam; cx = lerpA(cx, sc[0], b); cy = lerpA(cy, sc[1], b); cz = lerpA(cz, sc[2], b); lx = lerpA(lx, sc[3], b); ly = lerpA(ly, sc[4], b); lz = lerpA(lz, sc[5], b);
@@ -648,7 +664,7 @@ function update(dt) {
 
   // Ton
   const barD = Math.hypot(P.x - BARX, P.z + 1.5);
-  setGain('music', !musicOn ? 0 : place === 'in' ? (level === 0 ? 0.9 : 0.55) : place === 'museum' ? 0.35 : place === 'apt' ? 0.6 : place === 'out' && barD < 14 ? 0.4 * (1 - barD / 14) : 0);
+  setGain('music', !musicOn ? 0 : place === 'home' ? 0.3 : place === 'in' ? (level === 0 ? 0.9 : 0.55) : place === 'museum' ? 0.35 : place === 'apt' ? 0.6 : place === 'out' && barD < 14 ? 0.4 * (1 - barD / 14) : 0);
   if (musicOn && place === 'in') platter.rotation.y -= dt * 3.5;
   setGain('rain', rainVis > 0.05 && (season !== 'winter' || place === 'ra') && !uwNow ? (isOutside() ? 0.28 : place === 'museum' ? 0.06 : level ? 0.24 : 0.13) * rainVis : 0);
   const gustA = season === 'autumn' ? 0.25 * Math.max(0, Math.sin(t * 0.37) + Math.sin(t * 0.83 + 1)) : 0;
