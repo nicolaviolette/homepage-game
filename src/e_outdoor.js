@@ -8,6 +8,8 @@ const colsOut = [];
 const OB = {x0: -102.5, x1: 129.5, z0: -6.15, z1: 9.5};
 const BARN = {x0: -21.5, x1: -12.5, z0: -6.1, z1: -0.3, cx: -17, h: 15 * Math.pow(11 / 52, 1.35)};
 const MUS = {x: -86, z: -2.6, w: 16, d: 8, h: 9};
+// Hannos Schweinehof: ebene Terrasse am Hang zwischen Kuhwiese und Gipfel
+const FARM = {x0: -51.2, x1: -38, z0: -6.1, z1: 2.4, cx: -44.8}; FARM.h = 15 * Math.pow((-6 - FARM.cx) / 52, 1.35);
 const VALLEY = -28, POND = {x: 12.5, z: -2.4, rx: 3.4, rz: 2.3}, BARX = 68, AIR = {x0: 84, x1: 131, rz: 5.6};
 const flatZone = (x, cx, w) => smooth(w, w + 4, Math.abs(x - cx));
 const flatRange = (x, a, b) => smooth(0, 4, Math.max(a - x, x - b));
@@ -21,6 +23,8 @@ function hAt(x, z) {
   h += n * Math.min(flatZone(x, 0, 7), flatZone(x, 24, 6.5), flatZone(x, 37, 6.5), flatZone(x, 50, 6.5), flatZone(x, POND.x, 5), flatZone(x, BARX, 6.5), flatRange(x, AIR.x0, AIR.x1), flatRange(x, -101, -71));
   if (x < -60) h += (MUS.h - h) * smooth(-60.5, -73, x);
   const bm = 1 - smooth(0, 2.2, Math.max(BARN.x0 - x, x - BARN.x1, BARN.z0 - z, z - BARN.z1)); h += (BARN.h - h) * bm;
+  // vorne läuft der Hang sanft zur Terrasse aus, damit der Weg die Sicht auf den Hof nicht verdeckt
+  const fm = (1 - smooth(0, 2.4, Math.max(FARM.x0 - x, x - FARM.x1, FARM.z0 - z))) * (1 - smooth(0, 6.5, z - FARM.z1)); h += (FARM.h - h) * fm;
   const pr = pondR(x, z); if (pr < 1.05) h -= 0.8 * Math.max(0, 1 - pr * pr);
   // Der Hang fällt hinter den Hütten ins Tal ab, vorne und rechts hinter dem Flugplatz ebenso
   const back = Math.max(0, -z - 5.6), front = Math.max(0, z - 10.5), right = Math.max(0, x - 132), left = Math.max(0, -x - 104);
@@ -131,7 +135,7 @@ const lake = add(new THREE.CircleGeometry(1, 40), lakeMat, 30, VALLEY + 0.9, -82
   add(box(0.5, 0.5, 0.05), c, x, y + 1.1, z + 1.12, outG, false);
 });
 add(box(1.6, 6, 1.6), '#efe6d6', -6, hAt(-6, -75) + 3, -75, outG, false); add(new THREE.ConeGeometry(1.2, 3.2, 4), '#3f6b8a', -6, hAt(-6, -75) + 7.6, -75, outG, false).rotation.y = Math.PI / 4;
-[[-8.5, -5.2], [-11, 7.6], [8.2, -5.3], [12, 7.8], [17.4, -4.9], [-42, -4.5], [-46, 7.2], [43.5, -5.3], [31, 7.8], [58.5, -3], [58, 6], [-52, -3.5], [77.5, -4.6], [80.5, 7.4], [60.8, 7.8]].forEach(([x, z]) => pine(x, z, 1 + rnd() * 0.3));
+[[-8.5, -5.2], [-11, 7.6], [8.2, -5.3], [12, 7.8], [17.4, -4.9], [-35.5, 8.6], [43.5, -5.3], [31, 7.8], [58.5, -3], [58, 6], [-52, -3.5], [77.5, -4.6], [80.5, 7.4], [60.8, 7.8]].forEach(([x, z]) => pine(x, z, 1 + rnd() * 0.3));
 const rockGeo = new THREE.DodecahedronGeometry(1, 0);
 [[-49, 6.5, 0.8], [-54, -2.5, 1.1], [-40, 7.5, 0.6], [6.5, 8.2, 0.5], [-60, 4, 0.9]].forEach(([x, z, s]) => { add(rockGeo, '#8d877d', x, hAt(x, z) + s * 0.3, z, outG).scale.set(s, s * 0.7, s); colsOut.push({x, z, r: s * 0.9}); });
 
@@ -143,7 +147,7 @@ function sign(text, w = 256, h = 64, bg = '#f2e6d0', fg = '#3a2a20', size = 30) 
   return new THREE.MeshBasicMaterial({map: canvasTex(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(60,35,15,.5)'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4); g.fillStyle = fg; g.font = `800 ${size}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); })});
 }
 function chalet(o) {
-  const g = new THREE.Group(); g.position.set(o.x, 0, o.z); outG.add(g);
+  const g = new THREE.Group(); g.position.set(o.x, o.y || 0, o.z); outG.add(g);
   const Wd = o.w, Dd = o.d, H1 = 3.0, E = 0.3 + H1, RHh = Dd * 0.42, R = E + RHh, th = Math.atan2(RHh, Dd / 2), ov = 0.8;
   add(box(Wd + 0.25, 0.5, Dd + 0.25), stoneMat, 0, 0.05, 0, g);
   add(box(Wd + 0.35, 7, Dd + 0.35), texMat(texFrom(stoneCanvas, (Wd + 0.35) / 2, 3.5)), 0, -3.35, 0, g);
@@ -181,11 +185,11 @@ function chalet(o) {
   });
   add(box(0.3, 0.38, 0.3), lampOut, dx + 0.95, 2.3, fz + 0.2, g, false);
   add(box(0.36, 0.05, 0.36), '#2b2b2e', dx + 0.95, 2.51, fz + 0.2, g, false);
-  const l = new THREE.PointLight(0xffc27a, 0.6, 9, 2); l.position.set(o.x + dx + 0.95, 2.2, o.z + fz + 0.8); outG.add(l); outLights.push(l);
+  const l = new THREE.PointLight(0xffc27a, 0.6, 9, 2); l.position.set(o.x + dx + 0.95, 2.2 + (o.y || 0), o.z + fz + 0.8); outG.add(l); outLights.push(l);
   if (o.name) add(new THREE.PlaneGeometry(1.5, 0.38), sign(o.name), dx, 2.85, fz + 0.04, g, false);
   colsOut.push({x0: o.x - Wd / 2 - 0.2, x1: o.x + Wd / 2 + 0.2, z0: o.z - Dd / 2 - 0.2, z1: o.z + Dd / 2 + 0.15});
   HUTS.push({name: o.name, x: o.x, z: o.z, w: o.w, d: o.d, col: o.shutter});
-  return {door: {x: o.x + dx, z: o.z + fz}, chimneyTop: o.chimney ? new THREE.Vector3(o.x + o.chimney, R + 0.7, o.z - Dd / 4) : null};
+  return {door: {x: o.x + dx, z: o.z + fz}, chimneyTop: o.chimney ? new THREE.Vector3(o.x + o.chimney, R + 0.7 + (o.y || 0), o.z - Dd / 4) : null};
 }
 const myHut = chalet({x: 0, z: -4.2, w: 9, d: 7, shutter: '#3f8f5a', name: 'My Hut', chimney: -3});
 const toniHut = chalet({x: 24, z: -3.6, w: 7, d: 6, shutter: '#2f5f9a', name: 'Toni', chimney: 2});
@@ -382,7 +386,7 @@ makeNpc({
     mail: ['A letter from my grandma!', 'Just adverts again …'],
     view: ['You can see all the way down the valley.', 'Gorgeous up here, isn\'t it?']
   },
-  general: () => genLines().concat(['The cows are called Berta, Lotte and Resi.', 'There is always such cosy music at your place.', 'Is Mila painting the mountains again?', 'Rosa\'s Kaiserschmarrn is the best in the valley.', 'The chickens lay the best eggs when you feed them.'])
+  general: () => genLines().concat(['Hanno up the slope has the happiest pigs in the Alps.', 'The cows are called Berta, Lotte and Resi.', 'There is always such cosy music at your place.', 'Is Mila painting the mountains again?', 'Rosa\'s Kaiserschmarrn is the best in the valley.', 'The chickens lay the best eggs when you feed them.'])
 });
 
 // Mila: Staffelei, Yoga, Hängematte
@@ -452,7 +456,7 @@ makeNpc({
     guitar: ['Request a song!', 'Still practising that one chord …'],
     jog: ['No time, interval training!', 'Two more laps!']
   },
-  general: () => genLines().concat(['Fancy a bike ride to the summit?', 'The cows already know me.', 'Toni taught me how to chop wood.', 'Biscuit keeps losing his bone. Have you seen it?', 'I want to fly the biplane one day!'])
+  general: () => genLines().concat(['Little Fiete beat me in a race. Twice.', 'Fancy a bike ride to the summit?', 'The cows already know me.', 'Toni taught me how to chop wood.', 'Biscuit keeps losing his bone. Have you seen it?', 'I want to fly the biplane one day!'])
 });
 
 /* ---------- Jahreszeiten draußen ---------- */

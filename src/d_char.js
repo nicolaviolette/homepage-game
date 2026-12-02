@@ -53,6 +53,14 @@ function buildChar(L) {
     add(arc(0.05, 0.009), gold, 0, 0, 0.002, pend, false).rotation.z = Math.PI;
     add(box(0.11, 0.012, 0.012), gold, 0, 0, 0.002, pend, false);
   }
+  if (L.overalls) {
+    const bib = add(box(0.36, 0.26, 0.05), L.overalls, 0, 0.62, 0.315, rig, false); bib.rotation.x = -0.32;
+    add(box(0.12, 0.08, 0.02), '#2a3a50', 0, 0.62, 0.345, rig, false).rotation.x = -0.32;
+    [1, -1].forEach(sx => {
+      link([sx * 0.13, 0.74, 0.27], [sx * 0.16, 0.83, 0.02], 0.028, L.overalls, rig); link([sx * 0.16, 0.83, 0.02], [sx * 0.11, 0.6, -0.3], 0.028, L.overalls, rig);
+      add(sph(0.025, 8), '#d9b46a', sx * 0.13, 0.73, 0.3, rig, false);
+    });
+  }
   const mkArm = sx => {
     const p = new THREE.Group(); p.position.set(sx * 0.27, 0.73, 0); p.rotation.z = sx * ARM; rig.add(p);
     add(sph(0.1, 14), L.top, 0, 0, 0, p);
@@ -89,6 +97,12 @@ function buildChar(L) {
     add(new THREE.SphereGeometry(0.64, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), L.hair, 0, 0, 0, head).rotation.x = -0.5;
     const fringe = add(sph(1, 20), L.hair, 0, 0.36, 0.44, head); fringe.scale.set(0.46, 0.14, 0.22); fringe.rotation.x = -0.6;
     if (L.bun) { add(sph(0.24, 16), L.hair, 0, 0.62, -0.26, head); add(new THREE.TorusGeometry(0.13, 0.035, 6, 16), '#3f8f6a', 0, 0.5, -0.2, head).rotation.x = Math.PI / 2 - 0.6; }
+    if (L.straw) {
+      const sh = new THREE.Group(); sh.position.y = 0.02; sh.rotation.x = -0.14; head.add(sh);
+      add(cyl(0.5, 0.56, 0.34, 28), '#e8c870', 0, 0.62, 0, sh); add(cyl(0.5, 0.5, 0.02, 28), '#dcb85e', 0, 0.8, 0, sh, false);
+      add(cyl(0.57, 0.57, 0.09, 28), '#b8452a', 0, 0.5, 0, sh, false);
+      add(cyl(1.0, 1.02, 0.04, 36), '#e8c870', 0, 0.45, 0, sh);
+    }
     if (L.cap) {
       const cp = add(new THREE.SphereGeometry(0.675, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), L.cap, 0, 0.02, 0, head); cp.rotation.x = -0.2;
       const brim = add(box(0.6, 0.04, 0.42), L.cap, 0, 0.3, -0.75, head); brim.rotation.x = -0.35;

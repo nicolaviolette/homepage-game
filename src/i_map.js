@@ -28,13 +28,14 @@ function buildMapBase() {
   });
   g.fillStyle = '#8a5a36'; g.fillRect(X(62.8), Z(-5.9), 10.4 * MPX, 8.6 * MPX); g.fillStyle = '#7a1f3d'; g.fillRect(X(63.6), Z(-6), 8.8 * MPX, 4.4 * MPX);
   g.fillStyle = '#b5452f'; g.fillRect(X(BARN.x0), Z(BARN.z0), (BARN.x1 - BARN.x0) * MPX, (BARN.z1 - BARN.z0) * MPX); g.fillStyle = '#d9c27a'; g.fillRect(X(BARN.x0 + 0.3), Z(BARN.z0 + 0.3), (BARN.x1 - BARN.x0 - 0.6) * MPX, (BARN.z1 - BARN.z0 - 0.6) * MPX);
+  g.fillStyle = 'rgba(138,106,74,.55)'; g.fillRect(X(PEN.x0), Z(PEN.z0), (PEN.x1 - PEN.x0) * MPX, (PEN.z1 - PEN.z0) * MPX); g.strokeStyle = '#7a5232'; g.lineWidth = 2; g.strokeRect(X(PEN.x0), Z(PEN.z0), (PEN.x1 - PEN.x0) * MPX, (PEN.z1 - PEN.z0) * MPX);
   g.fillStyle = 'rgba(232,201,138,.5)'; g.fillRect(X(RUN.x0), Z(RUN.z0), (RUN.x1 - RUN.x0) * MPX, (RUN.z1 - RUN.z0) * MPX); g.fillStyle = '#c0392b'; g.fillRect(X(COOP.x - 0.9), Z(COOP.z - 0.7), 1.8 * MPX, 1.4 * MPX);
   g.fillStyle = '#5c5f66'; g.fillRect(X(RW.x0), Z(RW.z - RW.w / 2), (RW.x1 - RW.x0) * MPX, RW.w * MPX); g.fillStyle = '#f2f0e8'; for (let x = RW.x0 + 6; x < RW.x1 - 4; x += 3) g.fillRect(X(x), Z(RW.z) - 1, 1.6 * MPX, 2);
   g.fillStyle = '#b0b4bc'; g.fillRect(X(90.5), Z(-5.7), 9 * MPX, 5.4 * MPX); g.fillStyle = '#f2f0e8'; g.fillRect(X(103.4), Z(-4.7), 2.2 * MPX, 2.2 * MPX);
   g.strokeStyle = '#3a2414'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(sx0), Z(sz0) - 7); g.lineTo(X(sx0), Z(sz0) + 6); g.moveTo(X(sx0) - 4, Z(sz0) - 3); g.lineTo(X(sx0) + 4, Z(sz0) - 3); g.stroke();
 }
 buildMapBase();
-const NPCCOL = {Toni: '#2f5f9a', Mila: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
+const NPCCOL = {Hanno: '#b8452a', Fiete: '#e8743a', Toni: '#2f5f9a', Mila: '#8a63c9', Jonas: '#d9a52f', Rosa: '#7a1f3d', Hein: '#1e2a4a', Merle: '#3fa0c8', 'Oma Petersen': '#c06a8a', Yosi: '#d9652f', 'Pak Daniel': '#c0392b', Maya: '#ff7aa8'};
 let naviView = null;
 function fitCanvas(c) { const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return d; }
 function arrow(g, x, y, a, s) {
@@ -56,7 +57,7 @@ function drawOutdoor(g, w, h, view) {
   const fs = Math.max(10, Math.min(15, s * 1.4));
   HUTS.forEach(hu => label(g, hu.name === 'My Hut' ? 'You' : hu.name, X(hu.x), Z(hu.z - hu.d / 2) - fs, fs));
   label(g, 'Cow meadow', X((MW.x0 + MW.x1) / 2), Z(MW.z0 + 1.2), fs); label(g, 'Summit', X(sx0), Z(sz0) - fs * 1.6, fs);
-  label(g, 'Barn', X(BARN.cx), Z(BARN.z0) - fs * 0.4, fs); label(g, 'Chickens', X((RUN.x0 + RUN.x1) / 2), Z(RUN.z1) + fs * 0.9, fs); label(g, 'Pond', X(POND.x), Z(POND.z + POND.rz) + fs * 0.9, fs);
+  label(g, 'Pigs', X((PEN.x0 + PEN.x1) / 2), Z(PEN.z1) + fs * 0.9, fs); label(g, 'Barn', X(BARN.cx), Z(BARN.z0) - fs * 0.4, fs); label(g, 'Chickens', X((RUN.x0 + RUN.x1) / 2), Z(RUN.z1) + fs * 0.9, fs); label(g, 'Pond', X(POND.x), Z(POND.z + POND.rz) + fs * 0.9, fs);
   label(g, 'Wine bar', X(BARX), Z(-6) - fs * 0.4, fs); label(g, 'Airfield', X(97), Z(-5.7) - fs * 0.4, fs);
   g.fillStyle = '#d63a32'; if (!flight) { g.beginPath(); g.ellipse(X(PARK.x), Z(PARK.z), s * 2.4, s * 0.5, 0, 0, 7); g.fill(); g.fillRect(X(PARK.x - 0.4), Z(PARK.z - 3.2), s * 1.1, s * 6.4); }
   if (place === 'out') arrow(g, X(P.x), Z(P.z), Math.atan2(Math.sin(yaw), -Math.cos(yaw)), Math.max(6, s * 0.75));

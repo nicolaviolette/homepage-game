@@ -245,7 +245,7 @@ function updatePets(dt) { if (place === 'out') { updateCat(dt); updateDog(dt); }
 function worldSeason(s) { pondSeason(s); cowsSeason(s); }
 function updateWorld(dt) {
   updateFx(dt);
-  if (place === 'out') { updatePond(dt); updateAnimals(dt); updatePets(dt); updateBar(dt); updateAir(dt); updateMuseumOutside(dt); }
+  if (place === 'out') { updatePond(dt); updateAnimals(dt); updatePets(dt); updateBar(dt); updateAir(dt); updateMuseumOutside(dt); updateFarm(dt); }
   else if (place === 'hh') updateHamburg(dt);
   else if (place === 'ra') updateRaja(dt);
   else if (place === 'apt') updateApt(dt);
